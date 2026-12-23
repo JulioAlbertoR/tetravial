@@ -64,21 +64,25 @@
   function estarPresente(codigo, uid) {
     const marca = ref(codigo, `presencia/${uid}`);
     let enLinea = false;
+    let rechazada = false;
     const marcar = async () => {
       try {
         await bd.onDisconnect(marca).remove();
         await bd.set(marca, true);
       } catch (error) {
-        console.warn("No se ha podido marcar la presencia", error); // la sala puede haberse borrado
+        // La sala puede haberse borrado. No se insiste: el propio rechazo quita la marca y avisaría sin fin.
+        rechazada = true;
+        console.warn("No se ha podido marcar la presencia", error);
       }
     };
     const dejarConexion = bd.onValue(bd.ref(base, ".info/connected"), (foto) => {
       enLinea = foto.val() === true;
+      rechazada = false;
       if (enLinea) marcar();
     });
     // Tras reconectar, la conexión vieja puede caducar más tarde y borrar la marca: se vuelve a poner.
     const dejarMarca = bd.onChildRemoved(ref(codigo, "presencia"), (foto) => {
-      if (enLinea && foto.key === uid) marcar();
+      if (enLinea && !rechazada && foto.key === uid) marcar();
     });
     return () => { dejarConexion(); dejarMarca(); };
   }

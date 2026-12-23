@@ -255,8 +255,15 @@
   const tirarDado = () => 1 + Math.floor(Math.random() * 6);
   const esDado = (n) => Number.isInteger(n) && n >= 1 && n <= 6;
 
+  /** A distancia se avisa de cada turno, porque quien espera puede no estar mirando. */
+  function sonarTurno() {
+    if (!mesa) return;
+    if (meToca()) Sonido.miTurno(); else Sonido.turnoAjeno();
+  }
+
   /** El jugador del turno tira un dado para el sorteo. @returns {Promise<number>} */
   async function tirarEnSorteo(mensaje) {
+    sonarTurno();
     if (!meToca()) pintar(mensaje);
     const valor = await decidir(
       async () => { await pedirPulsacion(mensaje, "Tirar el dado"); return tirarDado(); },
@@ -406,6 +413,7 @@
       if (esNueva && partida.jugadores.length > 1) await sortearSalida();
       for (;;) {
         guardarPartida(partida);
+        sonarTurno();
         if (L.actual(partida).enFinal) {
           if (await turnoFinal()) return celebrar();
         } else {
