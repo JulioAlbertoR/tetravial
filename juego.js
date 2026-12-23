@@ -90,15 +90,33 @@
     });
   }
 
+  /** @returns {Promise<1 | 2>} cuántos dados quiere tirar */
+  function pedirCuantosDados(mensaje) {
+    return new Promise((seguir) => {
+      const fila = crear("div", "tiradas");
+      [1, 2].forEach((cuantos) => {
+        const accion = boton(cuantos === 1 ? "Tirar 1 dado" : "Tirar 2 dados");
+        accion.onclick = () => seguir(cuantos);
+        fila.append(accion);
+      });
+      pintar(mensaje, fila);
+      fila.firstElementChild.focus({ preventScroll: true });
+    });
+  }
+
   // --- Turno ---
 
   const nombreCasilla = (casilla) =>
     casilla.tipo === "tema" ? temaDe(casilla.tema).nombre : ESQUINAS[casilla.tipo].nombre;
 
+  /** «4», o «4 y 2, total 6». */
+  const contarDados = (dados) =>
+    dados.length === 1 ? `${dados[0]}` : `${dados[0]} y ${dados[1]}, total ${dados[0] + dados[1]}`;
+
   function pedirDestino(dados) {
     const jugador = L.actual(partida);
     const opciones = L.destinos(jugador.pos, dados);
-    const mensaje = `Has sacado ${dados[0]} y ${dados[1]}. Mueve un dado o la suma de los dos.`;
+    const mensaje = `Has sacado ${contarDados(dados)}. Elige hacia qué lado mover.`;
     return new Promise((seguir) => {
       const elegir = (opcion) => {
         tablero.ofrecer([], null);
@@ -116,7 +134,7 @@
           icono((tema ?? ESQUINAS[casilla.tipo]).icono),
           crear("span", "", nombreCasilla(casilla)),
           crear("small", "", `${opcion.sentido === 1 ? "↻" : "↺"} ${opcion.pasos}${repetida}`));
-        accion.setAttribute("aria-label", `${nombreCasilla(casilla)}, ${opcion.pasos} casillas hacia ${opcion.sentido === 1 ? "delante" : "atrás"}${repetida}`);
+        accion.setAttribute("aria-label", `${nombreCasilla(casilla)}, ${opcion.pasos} ${opcion.pasos === 1 ? "casilla" : "casillas"} hacia ${opcion.sentido === 1 ? "delante" : "atrás"}${repetida}`);
         accion.onclick = () => elegir(opcion);
         accion.onmouseenter = accion.onfocus = () => tablero.senalar(opcion.casilla, true);
         accion.onmouseleave = accion.onblur = () => tablero.senalar(opcion.casilla, false);
@@ -184,28 +202,30 @@
 
   async function tirarYMover(mensaje) {
     const jugador = L.actual(partida);
+    let cuantos;
     if (jugador.esMaquina) {
       pintar(mensaje);
       await esperar(PAUSA_MS);
+      cuantos = L.alAzar([1, 2]);
     } else {
-      await pedirPulsacion(mensaje, "Tirar los dados");
+      cuantos = await pedirCuantosDados(mensaje);
     }
-    pintar("Los dados están rodando…");
-    const dados = [tirarDado(), tirarDado()];
+    pintar(cuantos === 1 ? "El dado está rodando…" : "Los dados están rodando…");
+    const dados = Array.from({ length: cuantos }, tirarDado);
     partida = L.sumarTirada(partida);
     await tablero.tirarDados(dados);
     const destino = jugador.esMaquina
       ? L.destinoMaquina(CASILLAS, jugador, L.destinos(jugador.pos, dados))
       : await pedirDestino(dados);
-    pintar(`${dados[0]} y ${dados[1]}: mueve ${destino.pasos} hasta ${nombreCasilla(CASILLAS[destino.casilla])}.`);
+    pintar(`Ha salido ${contarDados(dados)}. Mueve hasta ${nombreCasilla(CASILLAS[destino.casilla])}.`);
     if (jugador.esMaquina) await esperar(PAUSA_MS);
     await tablero.moverPeon(partida.turno, L.recorrido(jugador.pos, destino));
     partida = L.cambiar(partida, { pos: destino.casilla });
-    return dados[0] === dados[1];
+    return L.sonDobles(dados);
   }
 
   async function turnoNormal() {
-    let mensaje = "Tira los dados y elige a qué casilla ir.";
+    let mensaje = "Elige si tiras uno o dos dados.";
     for (;;) {
       const dobles = await tirarYMover(mensaje);
       const resultado = await resolverCasilla();
@@ -338,8 +358,8 @@
     const nodo = crear("details");
     const lista = crear("ul");
     [
-      "Tira dos dados y mueve uno, el otro o la suma, hacia el lado que quieras.",
-      "Si aciertas la pregunta, ganas la ficha de ese tema y vuelves a tirar, hasta tres veces por turno. Con dobles repites aunque falles.",
+      "Elige si tiras uno o dos dados y mueve el total exacto, hacia el lado que quieras.",
+      "Si aciertas la pregunta, ganas la ficha de ese tema y vuelves a tirar, hasta tres veces por turno. Si tiras dos dados y salen iguales, repites aunque falles.",
       "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas y vuelves a tirar.",
       "Al reunir las fichas necesarias vas al centro y ya no te pueden robar. Gana quien acierte 3 de las 4 preguntas de la final.",
       "La dificultad se elige para cada jugador, así pueden jugar juntos mayores y pequeños.",

@@ -29,11 +29,14 @@
 
   const girar = (pos) => (pos + CASILLAS) % CASILLAS;
 
-  /** Cada dado o la suma, en ambos sentidos. @returns {Destino[]} */
-  function destinos(pos, [a, b]) {
-    return [...new Set([a, b, a + b])].flatMap((pasos) =>
-      [1, -1].map((sentido) => ({ casilla: girar(pos + pasos * sentido), pasos, sentido })));
+  /** El total de los dados tirados (uno o dos), en ambos sentidos. @param {number[]} dados @returns {Destino[]} */
+  function destinos(pos, dados) {
+    const pasos = dados.reduce((suma, dado) => suma + dado, 0);
+    return [1, -1].map((sentido) => ({ casilla: girar(pos + pasos * sentido), pasos, sentido }));
   }
+
+  /** Con un solo dado nunca hay dobles. @param {number[]} dados */
+  const sonDobles = (dados) => dados.length === 2 && dados[0] === dados[1];
 
   /** Casillas que pisa la ficha, una a una. */
   function recorrido(pos, { pasos, sentido }) {
@@ -153,7 +156,7 @@
   }
 
   const api = {
-    PREGUNTAS_FINAL, ACIERTOS_FINAL, MAX_TIRADAS, alAzar, crearTablero, destinos, recorrido, crearPartida,
+    PREGUNTAS_FINAL, ACIERTOS_FINAL, MAX_TIRADAS, alAzar, crearTablero, destinos, sonDobles, recorrido, crearPartida,
     actual, cambiar, sumarTirada, pasarTurno, faltan, robables, anotar, sigueTirando, superaFinal,
     leerPreguntas, elegirPregunta, barajar, destinoMaquina, aciertaMaquina, partidaValida,
   };

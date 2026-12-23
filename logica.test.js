@@ -23,12 +23,17 @@ test("el tablero tiene 48 casillas, 4 esquinas y los 11 temas en cada lado", () 
   }
 });
 
-test("con dos dados distintos hay seis destinos: cada dado y la suma, en ambos sentidos", () => {
-  assert.deepEqual(L.destinos(0, [2, 5]).map((d) => d.casilla).sort((a, b) => a - b), [2, 5, 7, 41, 43, 46]);
+test("con dos dados solo se puede mover la suma, en ambos sentidos", () => {
+  assert.deepEqual(L.destinos(0, [2, 5]).map((d) => d.casilla), [7, 41]);
+  assert.deepEqual(L.destinos(10, [3, 3]).map((d) => d.casilla), [16, 4]);
 });
 
-test("con dobles hay cuatro destinos", () => {
-  assert.equal(L.destinos(10, [3, 3]).length, 4);
+test("con un dado solo se puede mover ese dado, en ambos sentidos", () => {
+  assert.deepEqual(L.destinos(0, [4]).map((d) => d.casilla), [4, 44]);
+});
+
+test("solo hay dobles con dos dados iguales", () => {
+  assert.deepEqual([[3, 3], [3, 4], [3]].map((d) => L.sonDobles(d)), [true, false, false]);
 });
 
 test("el recorrido pasa casilla a casilla y da la vuelta al tablero", () => {
@@ -124,7 +129,7 @@ test("barajar conserva todos los elementos y no cambia la lista original", () =>
 test("la máquina va a por las fichas que le faltan", () => {
   const tablero = L.crearTablero(ids);
   const jugador = { pos: 0, fichas: ids.filter((t) => t !== tablero[5].tema) };
-  const { casilla } = L.destinoMaquina(tablero, jugador, L.destinos(0, [2, 5]));
+  const { casilla } = L.destinoMaquina(tablero, jugador, L.destinos(0, [5]));
   assert.equal(tablero[casilla].tema, tablero[5].tema);
 });
 

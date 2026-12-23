@@ -175,10 +175,13 @@
       }
     }
 
+    /** @param {number[]} valores uno o dos; el dado que no se tira se esconde */
     async function tirarDados(valores) {
       raiz.Sonido.dados();
       const quieto = sinMovimiento.matches;
       dados.forEach(({ dado, cubo }, i) => {
+        dado.classList.toggle("visible", i < valores.length);
+        if (i >= valores.length) return;
         const [gx, gy] = GIRO_CARA[valores[i]];
         const lado = i === 0 ? -1 : 1;
         const x = lado * (1.2 + Math.random() * 0.8);
@@ -191,7 +194,6 @@
         const caraFinal = `rotateX(${gx}deg) rotateY(${gy}deg)`;
         dado.style.transform = final;
         cubo.style.transform = caraFinal;
-        dado.classList.add("visible");
         if (quieto) return;
         const tiempo = { duration: TIRADA_MS * ritmo, easing: "linear" };
         dado.animate([
