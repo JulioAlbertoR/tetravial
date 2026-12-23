@@ -1,0 +1,144 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const TEMAS = require("./temas.js");
+const L = require("./logica.js");
+
+const ids = TEMAS.map((t) => t.id);
+const nueva = (meta = 4) => L.crearPartida({
+  meta,
+  jugadores: [{ nombre: "Ana", nivel: 1 }, { nombre: "Bot", esMaquina: true, nivel: 2 }],
+});
+/** Copia de la partida con cambios en un jugador. */
+const con = (partida, i, cambios) => ({
+  ...partida, jugadores: partida.jugadores.map((j, n) => (n === i ? { ...j, ...cambios } : j)),
+});
+
+test("el tablero tiene 48 casillas, 4 esquinas y los 11 temas en cada lado", () => {
+  const tablero = L.crearTablero(ids);
+  assert.equal(tablero.length, 48);
+  assert.deepEqual([0, 12, 24, 36].map((i) => tablero[i].tipo), ["comodin", "robo", "ayuda", "doble"]);
+  for (const lado of [0, 12, 24, 36]) {
+    const temas = tablero.slice(lado + 1, lado + 12).map((c) => c.tema);
+    assert.deepEqual([...temas].sort(), [...ids].sort());
+  }
+});
+
+test("con dos dados distintos hay seis destinos: cada dado y la suma, en ambos sentidos", () => {
+  assert.deepEqual(L.destinos(0, [2, 5]).map((d) => d.casilla).sort((a, b) => a - b), [2, 5, 7, 41, 43, 46]);
+});
+
+test("con dobles hay cuatro destinos", () => {
+  assert.equal(L.destinos(10, [3, 3]).length, 4);
+});
+
+test("el recorrido pasa casilla a casilla y da la vuelta al tablero", () => {
+  assert.deepEqual(L.recorrido(46, { pasos: 4, sentido: 1 }), [47, 0, 1, 2]);
+  assert.deepEqual(L.recorrido(1, { pasos: 3, sentido: -1 }), [0, 47, 46]);
+});
+
+test("acertar da la ficha del tema, una sola vez, sin tocar la partida original", () => {
+  const antes = nueva();
+  const { partida, ganadas } = L.anotar(antes, { acierto: true, tipo: "tema", tema: "musica" });
+  assert.deepEqual(ganadas, ["musica"]);
+  assert.deepEqual(partida.jugadores[0].fichas, ["musica"]);
+  assert.deepEqual(antes.jugadores[0].fichas, []);
+  assert.deepEqual(L.anotar(partida, { acierto: true, tipo: "tema", tema: "musica" }).ganadas, []);
+});
+
+test("fallar no da nada", () => {
+  const { partida, ganadas } = L.anotar(nueva(), { acierto: false, tipo: "doble", tema: "musica" });
+  assert.deepEqual(ganadas, []);
+  assert.deepEqual(partida.jugadores[0].fichas, []);
+});
+
+test("la casilla doble da dos fichas distintas", () => {
+  const { partida } = L.anotar(nueva(), { acierto: true, tipo: "doble", tema: "musica" }, ids, () => 0);
+  assert.equal(new Set(partida.jugadores[0].fichas).size, 2);
+});
+
+test("robar pasa la ficha del rival al jugador", () => {
+  const antes = con(nueva(), 1, { fichas: ["cine", "arte"] });
+  assert.deepEqual(L.robables(antes), [{ tema: "cine", victima: 1 }, { tema: "arte", victima: 1 }]);
+  const { partida } = L.anotar(antes, { acierto: true, tipo: "robo", tema: "cine", victima: 1 });
+  assert.deepEqual(partida.jugadores.map((j) => j.fichas), [["cine"], ["arte"]]);
+});
+
+test("no se puede robar lo que ya tienes ni a quien está en la final", () => {
+  const repetida = con(con(nueva(), 0, { fichas: ["cine"] }), 1, { fichas: ["cine"] });
+  assert.deepEqual(L.robables(repetida), []);
+  assert.deepEqual(L.robables(con(nueva(), 1, { fichas: ["arte"], enFinal: true })), []);
+});
+
+test("al llegar a la meta se pasa a la final y se acaba el turno", () => {
+  const casi = con(nueva(), 0, { fichas: ["cine", "arte", "musica"] });
+  const { partida } = L.anotar(casi, { acierto: true, tipo: "tema", tema: "ciencia" });
+  assert.equal(partida.jugadores[0].enFinal, true);
+  assert.equal(L.sigueTirando(partida, { acierto: true, dobles: true }), false);
+});
+
+test("se sigue tirando al acertar o con dobles, hasta tres tiradas", () => {
+  const una = L.sumarTirada(nueva());
+  assert.equal(L.sigueTirando(una, { acierto: true, dobles: false }), true);
+  assert.equal(L.sigueTirando(una, { acierto: false, dobles: true }), true);
+  assert.equal(L.sigueTirando(una, { acierto: false, dobles: false }), false);
+  const tres = L.sumarTirada(L.sumarTirada(una));
+  assert.equal(L.sigueTirando(tres, { acierto: true, dobles: true }), false);
+});
+
+test("el turno pasa al siguiente, vuelve al primero y pone a cero las tiradas", () => {
+  const segundo = L.pasarTurno(L.sumarTirada(nueva()));
+  assert.deepEqual([segundo.turno, segundo.tiradas], [1, 0]);
+  assert.equal(L.pasarTurno(segundo).turno, 0);
+});
+
+test("la final se gana con tres aciertos de cuatro", () => {
+  assert.equal(L.superaFinal(2), false);
+  assert.equal(L.superaFinal(3), true);
+});
+
+test("lee las preguntas escritas en líneas", () => {
+  assert.deepEqual(L.leerPreguntas("\n1|¿Dos y dos?|4|3|5|6\n"), [
+    { dificultad: 1, texto: "¿Dos y dos?", correcta: "4", malas: ["3", "5", "6"] },
+  ]);
+  assert.throws(() => L.leerPreguntas("1|Sin respuestas"), /mal escrita/);
+});
+
+test("no repite preguntas hasta gastarlas y respeta el nivel", () => {
+  const banco = L.leerPreguntas("1|a|1|2|3|4\n1|b|1|2|3|4\n3|c|1|2|3|4");
+  const primera = L.elegirPregunta(banco, "cine", 1, [], () => 0);
+  const segunda = L.elegirPregunta(banco, "cine", 1, primera.usadas, () => 0);
+  assert.deepEqual([primera.pregunta.texto, segunda.pregunta.texto], ["a", "b"]);
+  const tercera = L.elegirPregunta(banco, "cine", 1, [...segunda.usadas, "arte:0"], () => 0);
+  assert.equal(tercera.pregunta.texto, "a");
+  assert.ok(tercera.usadas.includes("arte:0"), "olvida solo las gastadas de ese tema");
+  assert.equal(L.elegirPregunta(banco, "cine", 3, [], () => 0).pregunta.texto, "c");
+});
+
+test("barajar conserva todos los elementos y no cambia la lista original", () => {
+  const lista = [1, 2, 3, 4];
+  const barajada = L.barajar(lista);
+  assert.deepEqual([...barajada].sort(), lista);
+  assert.deepEqual(lista, [1, 2, 3, 4]);
+});
+
+test("la máquina va a por las fichas que le faltan", () => {
+  const tablero = L.crearTablero(ids);
+  const jugador = { pos: 0, fichas: ids.filter((t) => t !== tablero[5].tema) };
+  const { casilla } = L.destinoMaquina(tablero, jugador, L.destinos(0, [2, 5]));
+  assert.equal(tablero[casilla].tema, tablero[5].tema);
+});
+
+test("la máquina acierta más cuanto mayor es su nivel", () => {
+  const probar = (nivel) => L.aciertaMaquina(nivel, 2, () => 0.7);
+  assert.deepEqual([probar(1), probar(3)], [false, true]);
+});
+
+test("rechaza partidas guardadas estropeadas", () => {
+  assert.equal(L.partidaValida(nueva(), ids), true);
+  assert.equal(L.partidaValida(null, ids), false);
+  assert.equal(L.partidaValida({ ...nueva(), turno: 9 }, ids), false);
+  assert.equal(L.partidaValida(con(nueva(), 0, { fichas: ["inventado"] }), ids), false);
+  assert.equal(L.partidaValida(con(nueva(), 0, { pos: 99 }), ids), false);
+  assert.equal(L.partidaValida({ ...nueva(), tiradas: undefined }, ids), false);
+  assert.equal(L.partidaValida(con(nueva(), 0, { fichas: ids }), ids), false, "con todas las fichas debe estar en la final");
+});
