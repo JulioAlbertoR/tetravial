@@ -1,0 +1,70 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "salas": {
+      "$codigo": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.child('anfitrion').val() === auth.uid && newData.child('fase').val() === 'sala' && !newData.child('registro').exists()) || (data.child('anfitrion').val() === auth.uid && !newData.exists()))",
+        ".validate": "$codigo.matches(/^[BCDFGHJKLMNPQRSTVWXYZ2-9]{5}$/) && newData.hasChildren(['v', 'creada', 'anfitrion', 'fase', 'meta', 'segundos', 'asientos'])",
+        "v": {
+          ".validate": "newData.isNumber()"
+        },
+        "creada": {
+          ".validate": "newData.val() === now"
+        },
+        "anfitrion": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "fase": {
+          ".write": "auth != null && root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid && data.val() === 'sala' && newData.val() === 'juego'",
+          ".validate": "newData.val() === 'sala' || newData.val() === 'juego'"
+        },
+        "meta": {
+          ".write": "auth != null && root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid && root.child('salas/' + $codigo).child('fase').val() === 'sala' && newData.exists()",
+          ".validate": "newData.val() === 4 || newData.val() === 7 || newData.val() === 11"
+        },
+        "segundos": {
+          ".write": "auth != null && root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid && root.child('salas/' + $codigo).child('fase').val() === 'sala' && newData.exists()",
+          ".validate": "newData.val() === 30 || newData.val() === 90"
+        },
+        "asientos": {
+          "$i": {
+            ".write": "auth != null && root.child('salas/' + $codigo).child('fase').val() === 'sala' && (root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid || data.child('uid').val() === auth.uid || (!data.exists() && newData.child('uid').val() === auth.uid))",
+            ".validate": "$i.matches(/^[0-3]$/) && newData.hasChildren(['nombre', 'nivel', 'maquina']) && newData.child('maquina').val() !== newData.child('uid').exists()",
+            "uid": {
+              ".validate": "newData.val() === auth.uid || newData.val() === data.val()"
+            },
+            "nombre": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+            },
+            "nivel": {
+              ".validate": "newData.val() === 1 || newData.val() === 2 || newData.val() === 3"
+            },
+            "maquina": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        },
+        "presencia": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid",
+            ".validate": "newData.val() === true && root.child('salas/' + $codigo).exists()"
+          }
+        },
+        "registro": {
+          "$n": {
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('salas/' + $codigo).child('fase').val() === 'juego' && (root.child('salas/' + $codigo).child('asientos/0/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/1/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/2/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/3/uid').val() === auth.uid)",
+            ".validate": "$n.matches(/^(0|[1-9][0-9]{0,3})$/) && newData.isString() && newData.val().length <= 200"
+          }
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

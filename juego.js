@@ -3,17 +3,23 @@
   const L = Logica;
   const { crear, icono, peon, rotulo, esperar, ESQUINAS, COLORES_JUGADOR } = Tablero;
   const { temaDe } = Carta;
+  const { boton, selector, grupo, NIVELES, METAS } = Controles;
+  const VERSION = Number(new URL(document.currentScript.src).searchParams.get("v"));
   const IDS = TEMAS.map((t) => t.id);
   const PREGUNTAS = Object.fromEntries(IDS.map((id) => [id, L.leerPreguntas(BANCO[id])]));
   const CASILLAS = L.crearTablero(IDS);
   const CLAVE_PARTIDA = "tetravial.partida";
   const CLAVE_USADAS = "tetravial.usadas";
   const PAUSA_MS = 1000;
+  const PIENSA_MS = 1900;
+  const SEGUNDOS = 30;
 
   const panel = document.getElementById("panel");
   const tablero = Tablero.montar(document.getElementById("tablero"), CASILLAS);
   const voz = document.getElementById("voz"); // lo que oye quien usa lector de pantalla
   let partida = null;
+  /** La partida a distancia (mesa.js y online.js), o null si se juega en una sola pantalla. */
+  let mesa = null;
   /** @type {{ titulo: string, notas: Record<number, string> } | null} lo que muestra el panel durante el sorteo */
   let sorteo = null;
   let usadas = leer(CLAVE_USADAS, (v) => Array.isArray(v) && v.every((x) => typeof x === "string")) ?? [];
@@ -37,18 +43,39 @@
     }
   }
 
-  // --- Panel ---
+  const guardarPartida = (valor) => { if (!mesa) guardar(CLAVE_PARTIDA, valor); };
 
-  function boton(texto, clase = "boton") {
-    const nodo = crear("button", clase, texto);
-    nodo.type = "button";
-    return nodo;
+  // --- Decisiones ---
+
+  /** Si el turno es de la persona que está delante de esta pantalla. */
+  const meToca = () => !L.actual(partida).esMaquina && (!mesa || mesa.esMio(partida.turno));
+
+  /** Todo lo que no es seguro (azar o elección) pasa por aquí, para que a distancia valga lo mismo para todos. */
+  function decidir(persona, maquina) {
+    const { esMaquina } = L.actual(partida);
+    if (mesa) return mesa.decidir({ asiento: partida.turno, esMaquina, persona, maquina });
+    return esMaquina ? maquina() : persona();
   }
+  const sortear = (azar) => decidir(async () => azar(), async () => azar());
+  const puestoAlAzar = (lista) => Math.floor(Math.random() * lista.length);
+
+  /** A distancia, las decisiones vienen de otro dispositivo: no se dan por buenas sin mirar. */
+  function comprobar(correcta) {
+    if (!correcta) throw new Error("Decisión no válida");
+  }
+
+  const salir = () => (mesa ? location.assign(location.pathname) : location.reload());
+
+  // --- Panel ---
 
   function filaJugador(jugador, indice) {
     const fila = crear("li", indice === partida.turno ? "jugador con-turno" : "jugador");
     const progreso = jugador.enFinal ? "En la final" : `${jugador.fichas.length} de ${partida.meta} fichas`;
-    const cuenta = crear("span", "cuenta", sorteo ? sorteo.notas[indice] ?? "Le falta tirar" : progreso);
+    const estado = sorteo ? sorteo.notas[indice] ?? "Le falta tirar" : progreso;
+    const cuenta = crear("span", "cuenta", estado);
+    const corte = crear("small", "corte", "Sin conexión. ");
+    corte.hidden = !mesa || mesa.conectado(indice);
+    cuenta.prepend(corte);
     const fichero = crear("div", "fichero");
     TEMAS.forEach((tema) => {
       const hueco = crear("i");
@@ -67,18 +94,25 @@
     return fila;
   }
 
+  /** Alguien se ha ido o ha vuelto: solo cambia su letrero. */
+  function pintarConexiones() {
+    panel.querySelectorAll(".corte").forEach((corte, i) => { corte.hidden = mesa.conectado(i); });
+  }
+
+  const tituloTurno = () => `${mesa && meToca() ? "Te toca," : "Turno de"} ${L.actual(partida).nombre}`;
+
   /** Pinta el panel: de quién es el turno, qué puede hacer y cómo va cada uno. */
   function pintar(mensaje, ...acciones) {
     const turno = crear("section", "turno");
-    const titulo = crear("h2", "", sorteo?.titulo ?? `Turno de ${L.actual(partida).nombre}`);
+    const titulo = crear("h2", "", sorteo?.titulo ?? tituloTurno());
     const texto = crear("p", "", mensaje);
     voz.textContent = `${titulo.textContent}. ${mensaje}`;
     turno.append(titulo, texto, ...acciones);
     const lista = crear("ul", "jugadores");
     lista.append(...partida.jugadores.map(filaJugador));
-    const salir = boton("Salir al inicio", "boton claro");
-    salir.onclick = () => location.reload(); // la partida se guarda tras cada tirada
-    panel.replaceChildren(turno, lista, salir);
+    const fuera = boton("Salir al inicio", "boton claro");
+    fuera.onclick = salir; // la partida se guarda tras cada tirada; online, se puede volver a entrar
+    panel.replaceChildren(turno, lista, fuera);
     tablero.marcarTurno(partida.turno);
   }
 
@@ -114,16 +148,12 @@
   const contarDados = (dados) =>
     dados.length === 1 ? `${dados[0]}` : `${dados[0]} y ${dados[1]}, total ${dados[0] + dados[1]}`;
 
-  function pedirDestino(dados) {
+  /** @returns {Promise<number>} cuál de las opciones */
+  function pedirDestino(dados, opciones) {
     const jugador = L.actual(partida);
-    const opciones = L.destinos(jugador.pos, dados);
     const mensaje = `Has sacado ${contarDados(dados)}. Elige hacia qué lado mover.`;
     return new Promise((seguir) => {
-      const elegir = (opcion) => {
-        tablero.ofrecer([], null);
-        opciones.forEach((o) => tablero.senalar(o.casilla, false));
-        seguir(opcion);
-      };
+      const elegir = (opcion) => seguir(opciones.indexOf(opcion));
       const lista = crear("ul", "destinos");
       opciones.forEach((opcion) => {
         const casilla = CASILLAS[opcion.casilla];
@@ -150,19 +180,38 @@
   }
 
   async function elegirTema(titulo, opciones) {
-    if (!L.actual(partida).esMaquina) return Carta.elegirTema({ titulo, opciones });
-    return L.alAzar(opciones);
+    if (mesa && !meToca()) pintar("Está eligiendo el tema de su pregunta.");
+    const i = await decidir(
+      async () => opciones.indexOf(await Carta.elegirTema({ titulo, opciones })), async () => puestoAlAzar(opciones));
+    comprobar(opciones[i]);
+    return opciones[i];
   }
 
   async function preguntar(tema, nota) {
     const jugador = L.actual(partida);
-    const elegida = L.elegirPregunta(PREGUNTAS[tema], tema, jugador.nivel, usadas);
-    usadas = elegida.usadas;
-    guardar(CLAVE_USADAS, usadas);
-    const { acierto, gastaAyuda } = await Carta.preguntar({
-      pregunta: elegida.pregunta, tema, nota, jugador, conReloj: partida.conReloj,
+    const banco = PREGUNTAS[tema];
+    const { i, orden } = await sortear(() => {
+      const elegida = L.elegirPregunta(banco, tema, jugador.nivel, usadas);
+      usadas = elegida.usadas;
+      return { i: banco.indexOf(elegida.pregunta), orden: L.barajar([0, 1, 2, 3]) };
     });
-    if (gastaAyuda) partida = L.cambiar(partida, { ayudas: jugador.ayudas - 1 });
+    comprobar(banco[i] && [...orden].sort().join() === "0,1,2,3");
+    usadas = [...new Set([...usadas, `${tema}:${i}`])];
+    guardar(CLAVE_USADAS, usadas);
+    const pregunta = banco[i];
+    const todas = [pregunta.correcta, ...pregunta.malas];
+    const respuestas = orden.map((n) => todas[n]);
+    const responderMaquina = async () => {
+      await esperar(PIENSA_MS);
+      const acierta = L.aciertaMaquina(jugador.nivel, pregunta.dificultad);
+      return { r: respuestas.indexOf(acierta ? pregunta.correcta : L.alAzar(pregunta.malas)), ayuda: false };
+    };
+    const { acierto, gastaAyuda } = await Carta.preguntar({
+      pregunta, respuestas, tema, nota, jugador, interactiva: meToca(), online: Boolean(mesa),
+      segundos: mesa ? mesa.segundos : partida.conReloj && SEGUNDOS,
+      decidir: (persona) => decidir(persona, responderMaquina),
+    });
+    if (gastaAyuda && jugador.ayudas > 0) partida = L.cambiar(partida, { ayudas: jugador.ayudas - 1 });
     return acierto;
   }
 
@@ -171,7 +220,11 @@
     const jugador = L.actual(partida);
     const pendientes = L.faltan(jugador, IDS);
     if (casilla.tipo === "tema") return { tipo: "tema", tema: casilla.tema, nota: jugador.nombre };
-    if (casilla.tipo === "doble") return { tipo: "doble", tema: L.alAzar(pendientes), nota: "Vale dos fichas" };
+    if (casilla.tipo === "doble") {
+      const { i, azar } = await sortear(() => ({ i: puestoAlAzar(pendientes), azar: Math.random() }));
+      comprobar(pendientes[i] && azar >= 0 && azar < 1);
+      return { tipo: "doble", tema: pendientes[i], azar, nota: "Vale dos fichas" };
+    }
     const botin = casilla.tipo === "robo" ? L.robables(partida) : [];
     if (botin.length) {
       const elegida = await elegirTema("¿Qué ficha quieres robar?",
@@ -192,7 +245,7 @@
     const reto = await prepararReto(casilla);
     const acierto = await preguntar(reto.tema, reto.nota);
     Carta.cerrar();
-    const resultado = L.anotar(partida, { ...reto, acierto }, IDS);
+    const resultado = L.anotar(partida, { ...reto, acierto }, IDS, () => reto.azar);
     partida = resultado.partida;
     if (!acierto) return { acierto, mensaje: "Esta vez no hay ficha." };
     const nombres = resultado.ganadas.map((t) => temaDe(t).nombre).join(" y ");
@@ -200,17 +253,16 @@
   }
 
   const tirarDado = () => 1 + Math.floor(Math.random() * 6);
+  const esDado = (n) => Number.isInteger(n) && n >= 1 && n <= 6;
 
   /** El jugador del turno tira un dado para el sorteo. @returns {Promise<number>} */
   async function tirarEnSorteo(mensaje) {
-    if (L.actual(partida).esMaquina) {
-      pintar(mensaje);
-      await esperar(PAUSA_MS);
-    } else {
-      await pedirPulsacion(mensaje, "Tirar el dado");
-    }
+    if (!meToca()) pintar(mensaje);
+    const valor = await decidir(
+      async () => { await pedirPulsacion(mensaje, "Tirar el dado"); return tirarDado(); },
+      async () => { await esperar(PAUSA_MS); return tirarDado(); });
+    comprobar(esDado(valor));
     pintar("El dado está rodando…");
-    const valor = tirarDado();
     await tablero.tirarDados([valor]);
     return valor;
   }
@@ -246,7 +298,7 @@
     }
     partida = { ...partida, turno: candidatos[0] };
     sorteo = { ...sorteo, titulo: `Empieza ${nombre(candidatos[0])}` };
-    if (partida.jugadores.every((j) => j.esMaquina)) {
+    if (mesa || partida.jugadores.every((j) => j.esMaquina)) {
       pintar(aviso);
       await esperar(PAUSA_MS * 2);
     } else {
@@ -257,23 +309,27 @@
 
   async function tirarYMover(mensaje) {
     const jugador = L.actual(partida);
-    let cuantos;
-    if (jugador.esMaquina) {
-      pintar(mensaje);
-      await esperar(PAUSA_MS);
-      cuantos = L.alAzar([1, 2]);
-    } else {
-      cuantos = await pedirCuantosDados(mensaje);
-    }
-    pintar(cuantos === 1 ? "El dado está rodando…" : "Los dados están rodando…");
-    const dados = Array.from({ length: cuantos }, tirarDado);
+    const tirar = (cuantos) => Array.from({ length: cuantos }, tirarDado);
+    if (!meToca()) pintar(mensaje);
+    const dados = await decidir(
+      async () => tirar(await pedirCuantosDados(mensaje)),
+      async () => { await esperar(PAUSA_MS); return tirar(L.alAzar([1, 2])); });
+    comprobar([1, 2].includes(dados.length) && dados.every(esDado));
+    pintar(dados.length === 1 ? "El dado está rodando…" : "Los dados están rodando…");
     partida = L.sumarTirada(partida);
     await tablero.tirarDados(dados);
-    const destino = jugador.esMaquina
-      ? L.destinoMaquina(CASILLAS, jugador, L.destinos(jugador.pos, dados))
-      : await pedirDestino(dados);
+
+    const opciones = L.destinos(jugador.pos, dados);
+    if (!meToca()) pintar(`Ha salido ${contarDados(dados)}.`);
+    const elegido = await decidir(
+      () => pedirDestino(dados, opciones),
+      async () => opciones.indexOf(L.destinoMaquina(CASILLAS, jugador, opciones)));
+    tablero.ofrecer([], null);
+    opciones.forEach((o) => tablero.senalar(o.casilla, false));
+    const destino = opciones[elegido];
+    comprobar(destino);
     pintar(`Ha salido ${contarDados(dados)}. Mueve hasta ${nombreCasilla(CASILLAS[destino.casilla])}.`);
-    if (jugador.esMaquina) await esperar(PAUSA_MS);
+    if (!meToca()) await esperar(PAUSA_MS);
     await tablero.moverPeon(partida.turno, L.recorrido(jugador.pos, destino));
     partida = L.cambiar(partida, { pos: destino.casilla });
     return L.sonDobles(dados);
@@ -285,7 +341,7 @@
       const dobles = await tirarYMover(mensaje);
       const resultado = await resolverCasilla();
       const sigue = L.sigueTirando(partida, { acierto: resultado.acierto, dobles });
-      guardar(CLAVE_PARTIDA, sigue ? partida : L.pasarTurno(partida)); // salir y volver no deshace la tirada
+      guardarPartida(sigue ? partida : L.pasarTurno(partida)); // salir y volver no deshace la tirada
       if (L.actual(partida).enFinal) {
         await tablero.moverPeon(partida.turno, ["centro"]);
         await avisar(`${resultado.mensaje} Ya tienes todas las que necesitas: en tu próximo turno juegas la final.`);
@@ -300,24 +356,20 @@
     }
   }
 
-  async function avisar(mensaje) {
-    if (!L.actual(partida).esMaquina) return pedirPulsacion(mensaje, "Pasar el turno");
+  /** A distancia no hace falta pulsar: los demás están esperando. */
+  async function avisar(mensaje, textoBoton = "Pasar el turno") {
+    if (!mesa && meToca()) return pedirPulsacion(mensaje, textoBoton);
     pintar(mensaje);
     return esperar(PAUSA_MS * 2);
   }
 
   /** @returns {Promise<boolean>} si el jugador gana la partida */
   async function turnoFinal() {
-    const jugador = L.actual(partida);
     const reglas = `La final: ${L.PREGUNTAS_FINAL} preguntas de temas distintos. Con ${L.ACIERTOS_FINAL} aciertos ganas la partida.`;
-    if (jugador.esMaquina) {
-      pintar(reglas);
-      await esperar(PAUSA_MS * 2);
-    } else {
-      await pedirPulsacion(reglas, "Jugar la final");
-    }
+    await avisar(reglas, "Jugar la final");
     let aciertos = 0;
-    const temas = L.barajar(IDS).slice(0, L.PREGUNTAS_FINAL);
+    const temas = await sortear(() => L.barajar(IDS).slice(0, L.PREGUNTAS_FINAL));
+    comprobar(temas.length === L.PREGUNTAS_FINAL && temas.every((t) => IDS.includes(t)));
     for (const [i, tema] of temas.entries()) {
       if (await preguntar(tema, `Final: ${i + 1} de ${L.PREGUNTAS_FINAL}, ${aciertos} ${aciertos === 1 ? "acierto" : "aciertos"}`)) aciertos++;
       const fallos = i + 1 - aciertos;
@@ -325,17 +377,18 @@
     }
     Carta.cerrar();
     if (L.superaFinal(aciertos)) return true;
-    guardar(CLAVE_PARTIDA, L.pasarTurno(partida));
+    guardarPartida(L.pasarTurno(partida));
     await avisar("No ha podido ser. En el próximo turno puedes volver a intentar la final.");
     return false;
   }
 
   function celebrar() {
     const ganador = L.actual(partida);
-    guardar(CLAVE_PARTIDA, null);
+    guardarPartida(null);
+    mesa?.terminar();
     Sonido.victoria();
     const otra = boton("Jugar otra partida");
-    otra.onclick = () => location.reload();
+    otra.onclick = salir;
     pintar("Ha superado la final.", otra);
     panel.querySelector("h2").textContent = `¡${ganador.nombre} gana la partida!`;
     panel.lastElementChild.remove();
@@ -343,14 +396,16 @@
   }
 
   /** @param {boolean} esNueva las partidas guardadas ya tienen decidido el turno */
-  async function jugar(inicial, esNueva) {
+  async function jugar(inicial, esNueva, mesaOnline = null) {
+    mesa = mesaOnline;
+    mesa?.alCambiar(pintarConexiones);
     partida = inicial;
     tablero.ponerPeones(partida.jugadores);
     scrollTo(0, 0);
     try {
       if (esNueva && partida.jugadores.length > 1) await sortearSalida();
       for (;;) {
-        guardar(CLAVE_PARTIDA, partida);
+        guardarPartida(partida);
         if (L.actual(partida).enFinal) {
           if (await turnoFinal()) return celebrar();
         } else {
@@ -362,21 +417,14 @@
       console.error(error);
       Carta.cerrar();
       const recargar = boton("Volver al inicio");
-      recargar.onclick = () => location.reload();
+      recargar.onclick = salir;
       panel.replaceChildren(crear("h2", "", "La partida se ha parado por un error"),
-        crear("p", "", "Vuelve al inicio y pulsa «Seguir la partida»: está guardada desde la última tirada."), recargar);
+        crear("p", "", mesa ? "Vuelve al inicio, pulsa «Jugar online» y entra otra vez con el mismo código."
+          : "Vuelve al inicio y pulsa «Seguir la partida»: está guardada desde la última tirada."), recargar);
     }
   }
 
   // --- Pantalla de inicio ---
-
-  function selector(nombre, etiqueta, opciones, elegida) {
-    const nodo = crear("select");
-    nodo.name = nombre;
-    nodo.setAttribute("aria-label", etiqueta);
-    opciones.forEach(([valor, texto]) => nodo.add(new Option(texto, valor, false, valor === elegida)));
-    return nodo;
-  }
 
   function asiento(i) {
     const fila = crear("div", "asiento");
@@ -385,7 +433,7 @@
     nombre.setAttribute("aria-label", `Nombre del jugador ${i + 1}`);
     const tipo = selector(`tipo${i}`, `Quién juega en el puesto ${i + 1}`,
       [["persona", "Persona"], ["maquina", "Máquina"], ["nadie", "Nadie"]], ["persona", "maquina"][i] ?? "nadie");
-    const nivel = selector(`nivel${i}`, `Dificultad del jugador ${i + 1}`, [["1", "Fácil"], ["2", "Normal"], ["3", "Difícil"]], "2");
+    const nivel = selector(`nivel${i}`, `Dificultad del jugador ${i + 1}`, NIVELES, "2");
     const ajustar = () => {
       nombre.placeholder = `${tipo.value === "maquina" ? "Máquina" : "Jugador"} ${i + 1}`;
       nombre.disabled = nivel.disabled = tipo.value === "nadie";
@@ -397,20 +445,6 @@
     return fila;
   }
 
-  function grupo(titulo, nombre, opciones, elegida) {
-    const campo = crear("fieldset");
-    const fila = crear("div", "opciones");
-    opciones.forEach(([valor, texto]) => {
-      const etiqueta = crear("label");
-      const radio = crear("input");
-      Object.assign(radio, { type: "radio", name: nombre, value: valor, checked: valor === elegida });
-      etiqueta.append(radio, crear("span", "", texto));
-      fila.append(etiqueta);
-    });
-    campo.append(crear("legend", "", titulo), fila);
-    return campo;
-  }
-
   function comoSeJuega() {
     const nodo = crear("details");
     const lista = crear("ul");
@@ -420,6 +454,7 @@
       "Si aciertas la pregunta, ganas la ficha de ese tema y vuelves a tirar, hasta tres veces por turno. Si tiras dos dados y salen iguales, repites aunque falles.",
       "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas y vuelves a tirar.",
       "Al reunir las fichas necesarias vas al centro y ya no te pueden robar. Gana quien acierte 3 de las 4 preguntas de la final.",
+      "Para jugar cada uno desde su móvil, pulsa «Jugar online», crea una sala y comparte el enlace. Si alguien se desconecta, la máquina juega por él hasta que vuelva.",
       "La dificultad se elige para cada jugador, así pueden jugar juntos mayores y pequeños.",
     ].forEach((regla) => lista.append(crear("li", "", regla)));
     nodo.append(crear("summary", "", "Cómo se juega"), lista);
@@ -439,6 +474,13 @@
     };
   }
 
+  function abrirOnline() {
+    Online.abrir({
+      panel, version: VERSION, codigo: new URLSearchParams(location.search).get("sala") ?? "",
+      alEmpezar: (inicial, mesaOnline) => jugar(inicial, true, mesaOnline),
+    });
+  }
+
   function mostrarInicio() {
     const titulo = crear("h1");
     titulo.append(rotulo("TETRAVIAL"), crear("span", "oculto", "Tetravial"));
@@ -449,7 +491,7 @@
     error.setAttribute("role", "alert");
     const empezar = crear("button", "boton", "Empezar la partida");
     formulario.append(asientos,
-      grupo("Fichas para llegar a la final", "meta", [["4", "4, corta"], ["7", "7, media"], ["11", "11, larga"]], "4"),
+      grupo("Fichas para llegar a la final", "meta", METAS, "4"),
       grupo("Tiempo para contestar", "reloj", [["si", "30 segundos"], ["no", "Sin límite"]], "si"),
       error, empezar);
     formulario.onsubmit = (e) => {
@@ -468,9 +510,11 @@
       seguir.onclick = () => jugar(guardada, false);
       partes.push(seguir);
     }
+    const online = boton("Jugar online", "boton claro");
+    online.onclick = abrirOnline;
     const proponer = boton("Proponer una pregunta", "boton claro");
     proponer.onclick = () => Proponer.abrir();
-    panel.replaceChildren(...partes, formulario, proponer, comoSeJuega());
+    panel.replaceChildren(...partes, formulario, online, proponer, comoSeJuega());
     tablero.ponerPeones([0, 1, 2, 3].map(() => ({ pos: 0, enFinal: false })));
   }
 
@@ -484,4 +528,5 @@
   sonido.onclick = () => sonido.setAttribute("aria-pressed", String(Sonido.alternar()));
 
   mostrarInicio();
+  if (new URLSearchParams(location.search).has("sala")) abrirOnline(); // enlace compartido
 })();

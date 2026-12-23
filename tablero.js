@@ -23,7 +23,10 @@
   const GIRO_CARA = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [180, 0] };
 
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
-  const ritmo = new URLSearchParams(location.search).has("rapido") ? 0.03 : 1; // ?rapido: para probar partidas
+  const RITMO_NORMAL = new URLSearchParams(location.search).has("rapido") ? 0.03 : 1; // ?rapido: para probar partidas
+  let ritmo = RITMO_NORMAL;
+  /** Sin esperas ni animaciones, para ponerse al día en una partida online. */
+  const acelerar = (si) => { ritmo = si ? 0 : RITMO_NORMAL; };
   const esperar = (ms) => new Promise((seguir) => setTimeout(seguir, ms * ritmo));
 
   function crear(etiqueta, clase = "", texto = "") {
@@ -235,5 +238,5 @@
     return { ponerPeones, moverPeon, tirarDados, ofrecer, senalar, marcarTurno };
   }
 
-  raiz.Tablero = { montar, crear, icono, peon, rotulo, esperar, ESQUINAS, COLORES_JUGADOR };
+  raiz.Tablero = { montar, crear, icono, peon, rotulo, esperar, acelerar, ESQUINAS, COLORES_JUGADOR };
 })(globalThis);

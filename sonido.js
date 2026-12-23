@@ -3,13 +3,14 @@
   const CLAVE = "tetravial.silencio";
   let contexto = null;
   let silencio = leer();
+  let callado = false; // mientras se repasa deprisa una partida online
 
   function leer() {
     try { return localStorage.getItem(CLAVE) === "1"; } catch { return false; } // navegador sin almacenamiento
   }
 
   function nota(frecuencia, cuando, duracion, volumen, tipo = "triangle") {
-    if (silencio) return;
+    if (silencio || callado) return;
     contexto ??= new AudioContext();
     const inicio = contexto.currentTime + cuando;
     const onda = contexto.createOscillator();
@@ -33,6 +34,7 @@
     fallo: () => melodia([233, 175], 0.16, 0.3),
     victoria: () => melodia([523, 659, 784, 1047, 784, 1047], 0.14, 0.4),
     enSilencio: () => silencio,
+    callar(si) { callado = si; },
     alternar() {
       silencio = !silencio;
       try { localStorage.setItem(CLAVE, silencio ? "1" : "0"); } catch { /* sin almacenamiento, dura lo que la página */ }

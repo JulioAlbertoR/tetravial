@@ -1,10 +1,9 @@
 // La carta que se levanta del tablero: preguntas y elección de tema.
 (function (raiz) {
   const { crear, icono, esperar } = Tablero;
-  const SEGUNDOS = 30;
   const AVISO_SEGUNDOS = 10;
-  const PIENSA_MS = 1900;
   const LEE_MS = 2200;
+  const LEE_ONLINE_MS = 6000; // a distancia no se puede tener esperando a los demás
   const temaDe = (id) => TEMAS.find((t) => t.id === id);
   const dialogo = document.getElementById("carta");
 
@@ -37,11 +36,11 @@
   const pulsar = (boton) => new Promise((seguir) => { boton.onclick = () => seguir(); });
 
   /** Barra que se vacía; avisa cuando queda poco y al llegar a cero. Se para con parar(). */
-  function crearReloj(alQuedarPoco, alAcabar) {
+  function crearReloj(segundos, alQuedarPoco, alAcabar) {
     const barra = crear("div", "reloj");
     const nivel = crear("i");
     barra.append(nivel);
-    const fin = performance.now() + SEGUNDOS * 1000;
+    const fin = performance.now() + segundos * 1000;
     let avisado = false;
     const pulso = setInterval(() => {
       const queda = Math.max(0, fin - performance.now());
@@ -49,7 +48,7 @@
         avisado = true;
         alQuedarPoco();
       }
-      nivel.style.transform = `scaleX(${queda / (SEGUNDOS * 1000)})`;
+      nivel.style.transform = `scaleX(${queda / (segundos * 1000)})`;
       if (queda > 0) return;
       clearInterval(pulso);
       alAcabar();
@@ -59,12 +58,14 @@
 
   /**
    * Muestra una pregunta y devuelve si se ha acertado y si se gastó una ayuda.
-   * @param {{ pregunta: { texto: string, correcta: string, malas: string[], dificultad: number }, tema: string,
-   *           nota: string, jugador: Jugador, conReloj: boolean }} datos
+   * «interactiva» es que contesta quien está delante; «decidir» recibe cómo preguntarle y devuelve la respuesta
+   * que vale: su posición en la lista (-1 si se acabó el tiempo) y si gastó la ayuda.
+   * @param {{ pregunta: { texto: string, correcta: string, malas: string[] }, respuestas: string[], tema: string,
+   *           nota: string, jugador: Jugador, segundos: number, interactiva: boolean, online: boolean,
+   *           decidir: (persona: () => Promise<{ r: number, ayuda: boolean }>) => Promise<{ r: number, ayuda: boolean }> }} datos
    * @returns {Promise<{ acierto: boolean, gastaAyuda: boolean }>}
    */
-  async function preguntar({ pregunta, tema, nota, jugador, conReloj }) {
-    const respuestas = Logica.barajar([pregunta.correcta, ...pregunta.malas]);
+  async function preguntar({ pregunta, respuestas, tema, nota, jugador, segundos, interactiva, online, decidir }) {
     const lista = crear("div", "respuestas");
     const pie = crear("div", "carta-pie");
     const aviso = crear("p");
@@ -79,17 +80,17 @@
     const botones = respuestas.map((texto) => {
       const boton = crear("button", "", texto);
       boton.type = "button";
-      boton.disabled = jugador.esMaquina;
+      boton.disabled = !interactiva;
       // El segundo toque de un doble clic en la carta anterior no cuenta como respuesta.
-      boton.onclick = (e) => { if (e.detail <= 1) elegir(texto); };
+      boton.onclick = (e) => { if (e.detail <= 1) elegir({ r: respuestas.indexOf(texto), ayuda: gastaAyuda }); };
       lista.append(boton);
       return boton;
     });
 
-    const reloj = conReloj && !jugador.esMaquina ? crearReloj(
-      () => { aviso.textContent = `Quedan ${AVISO_SEGUNDOS} segundos.`; }, () => elegir(null)) : null;
+    const reloj = segundos && interactiva ? crearReloj(segundos,
+      () => { aviso.textContent = `Quedan ${AVISO_SEGUNDOS} segundos.`; }, () => elegir({ r: -1, ayuda: gastaAyuda })) : null;
     const ayuda = crear("button", "boton claro", `Quitar dos respuestas (${jugador.ayudas})`);
-    if (!jugador.esMaquina && jugador.ayudas > 0) {
+    if (interactiva && jugador.ayudas > 0) {
       ayuda.type = "button";
       ayuda.onclick = () => {
         gastaAyuda = true;
@@ -106,13 +107,10 @@
 
     abrir(cabecera(temaDe(tema), nota), ...(reloj ? [reloj.barra] : []), cuerpo);
 
-    if (jugador.esMaquina) {
-      aviso.textContent = `${jugador.nombre} está pensando…`;
-      esperar(PIENSA_MS).then(() => elegir(
-        Logica.aciertaMaquina(jugador.nivel, pregunta.dificultad) ? pregunta.correcta : Logica.alAzar(pregunta.malas)));
-    }
+    if (!interactiva) aviso.textContent = `${jugador.nombre} está pensando…`;
 
-    const elegida = await eleccion;
+    const decision = await decidir(() => eleccion);
+    const elegida = respuestas[decision.r];
     reloj?.parar();
     ayuda.remove();
     const acierto = elegida === pregunta.correcta;
@@ -128,18 +126,18 @@
     });
     if (acierto) Sonido.acierto(); else Sonido.fallo();
     aviso.textContent = acierto ? "¡Respuesta correcta!"
-      : `${elegida === null ? "Se acabó el tiempo. Era" : "La respuesta era"}: ${pregunta.correcta}.`;
+      : `${elegida === undefined ? "Se acabó el tiempo. Era" : "La respuesta era"}: ${pregunta.correcta}.`;
 
-    if (jugador.esMaquina) {
+    if (!interactiva) {
       await esperar(LEE_MS);
     } else {
       const seguir = crear("button", "boton", "Continuar");
       seguir.type = "button";
       pie.append(seguir);
       seguir.focus();
-      await pulsar(seguir);
+      await Promise.race([pulsar(seguir), ...(online ? [esperar(LEE_ONLINE_MS)] : [])]);
     }
-    return { acierto, gastaAyuda };
+    return { acierto, gastaAyuda: decision.ayuda };
   }
 
   /**

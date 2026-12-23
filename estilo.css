@@ -151,6 +151,17 @@ dialog::backdrop { background: rgba(27, 31, 74, .45); }
 .temas button { min-height: 3.5rem; border: 0; border-radius: .4rem; padding: .5rem .7rem; font-weight: 700; text-align: left; line-height: 1.15; display: flex; align-items: center; gap: .6rem; }
 .temas .icono { width: 1.6rem; flex: none; }
 
+/* Jugar online */
+.codigo { font-family: ui-monospace, Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; }
+.union { display: grid; grid-template-columns: 1fr auto; gap: .6rem; align-items: end; }
+.union .boton { min-height: 2.75rem; padding-block: .3rem; font-size: 1rem; }
+.boton:disabled { opacity: .5; cursor: default; }
+.jugador b small { display: block; font-weight: 500; font-size: .875rem; }
+
+.corte { font-size: inherit; font-weight: 700; }
+.jugador select { width: 6.2rem; }
+.enlace { grid-column: 2 / -1; justify-self: end; border: 0; background: none; padding: .3rem 0; min-height: 2rem; text-decoration: underline; font-size: .95rem; }
+
 /* Proponer una pregunta */
 .propuesta { display: grid; gap: 1rem; }
 .campo { display: grid; gap: .3rem; font-weight: 700; }
