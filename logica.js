@@ -53,6 +53,15 @@
     };
   }
 
+  /**
+   * Quién ha sacado el número más alto; si hay empate, todos los empatados.
+   * @param {{ indice: number, valor: number }[]} tiradas @returns {number[]}
+   */
+  function masAltos(tiradas) {
+    const mayor = Math.max(...tiradas.map((t) => t.valor));
+    return tiradas.filter((t) => t.valor === mayor).map((t) => t.indice);
+  }
+
   const actual = (partida) => partida.jugadores[partida.turno];
 
   /** Copia de la partida con cambios en un jugador (el del turno, si no se indica). */
@@ -156,7 +165,7 @@
   }
 
   const api = {
-    PREGUNTAS_FINAL, ACIERTOS_FINAL, MAX_TIRADAS, alAzar, crearTablero, destinos, sonDobles, recorrido, crearPartida,
+    PREGUNTAS_FINAL, ACIERTOS_FINAL, MAX_TIRADAS, alAzar, crearTablero, destinos, sonDobles, recorrido, crearPartida, masAltos,
     actual, cambiar, sumarTirada, pasarTurno, faltan, robables, anotar, sigueTirando, superaFinal,
     leerPreguntas, elegirPregunta, barajar, destinoMaquina, aciertaMaquina, partidaValida,
   };

@@ -41,6 +41,13 @@ test("el recorrido pasa casilla a casilla y da la vuelta al tablero", () => {
   assert.deepEqual(L.recorrido(1, { pasos: 3, sentido: -1 }), [0, 47, 46]);
 });
 
+test("en el sorteo gana el número más alto y, si hay empate, siguen solo los empatados", () => {
+  const tiradas = (...valores) => valores.map((valor, indice) => ({ indice, valor }));
+  assert.deepEqual(L.masAltos(tiradas(2, 6, 3)), [1]);
+  assert.deepEqual(L.masAltos(tiradas(5, 1, 5, 4)), [0, 2]);
+  assert.deepEqual(L.masAltos([{ indice: 0, valor: 1 }, { indice: 2, valor: 4 }]), [2]);
+});
+
 test("acertar da la ficha del tema, una sola vez, sin tocar la partida original", () => {
   const antes = nueva();
   const { partida, ganadas } = L.anotar(antes, { acierto: true, tipo: "tema", tema: "musica" });

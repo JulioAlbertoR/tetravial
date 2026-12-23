@@ -200,6 +200,47 @@
 
   const tirarDado = () => 1 + Math.floor(Math.random() * 6);
 
+  /** El jugador del turno tira un dado para el sorteo. @returns {Promise<number>} */
+  async function tirarEnSorteo(mensaje) {
+    if (L.actual(partida).esMaquina) {
+      pintar(mensaje);
+      await esperar(PAUSA_MS);
+    } else {
+      await pedirPulsacion(mensaje, "Tirar el dado");
+    }
+    pintar("El dado está rodando…");
+    const valor = tirarDado();
+    await tablero.tirarDados([valor]);
+    return valor;
+  }
+
+  /** Antes de empezar, cada uno tira un dado: sale el más alto y los empatados repiten. */
+  async function sortearSalida() {
+    const nombre = (indice) => partida.jugadores[indice].nombre;
+    const marcador = (tiradas) => tiradas.map((t) => `${nombre(t.indice)}: ${t.valor}.`).join(" ");
+    let candidatos = partida.jugadores.map((_, indice) => indice);
+    let aviso = "Sorteo: empieza quien saque el número más alto.";
+    while (candidatos.length > 1) {
+      let tiradas = [];
+      for (const indice of candidatos) {
+        partida = { ...partida, turno: indice };
+        const valor = await tirarEnSorteo(`${aviso} ${marcador(tiradas)}`.trim());
+        tiradas = [...tiradas, { indice, valor }];
+      }
+      candidatos = L.masAltos(tiradas);
+      aviso = candidatos.length > 1
+        ? `${marcador(tiradas)} Empate: vuelven a tirar ${new Intl.ListFormat("es").format(candidatos.map(nombre))}.`
+        : `${marcador(tiradas)} Empieza ${nombre(candidatos[0])}.`;
+    }
+    partida = { ...partida, turno: candidatos[0] };
+    if (partida.jugadores.every((j) => j.esMaquina)) {
+      pintar(aviso);
+      await esperar(PAUSA_MS * 2);
+    } else {
+      await pedirPulsacion(aviso, "Empezar");
+    }
+  }
+
   async function tirarYMover(mensaje) {
     const jugador = L.actual(partida);
     let cuantos;
@@ -287,11 +328,13 @@
     otra.focus();
   }
 
-  async function jugar(inicial) {
+  /** @param {boolean} esNueva las partidas guardadas ya tienen decidido el turno */
+  async function jugar(inicial, esNueva) {
     partida = inicial;
     tablero.ponerPeones(partida.jugadores);
     scrollTo(0, 0);
     try {
+      if (esNueva && partida.jugadores.length > 1) await sortearSalida();
       for (;;) {
         guardar(CLAVE_PARTIDA, partida);
         if (L.actual(partida).enFinal) {
@@ -358,6 +401,7 @@
     const nodo = crear("details");
     const lista = crear("ul");
     [
+      "Para empezar, cada jugador tira un dado: sale quien saque el número más alto. Si hay empate, los empatados repiten.",
       "Elige si tiras uno o dos dados y mueve el total exacto, hacia el lado que quieras.",
       "Si aciertas la pregunta, ganas la ficha de ese tema y vuelves a tirar, hasta tres veces por turno. Si tiras dos dados y salen iguales, repites aunque falles.",
       "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas y vuelves a tirar.",
@@ -401,13 +445,13 @@
         error.textContent = "Pon al menos un jugador para empezar.";
         return;
       }
-      jugar(L.crearPartida(datos));
+      jugar(L.crearPartida(datos), true);
     };
     const guardada = leer(CLAVE_PARTIDA, (v) => L.partidaValida(v, IDS));
     const partes = [titulo];
     if (guardada) {
       const seguir = boton(`Seguir la partida de ${guardada.jugadores.map((j) => j.nombre).join(", ")}`);
-      seguir.onclick = () => jugar(guardada);
+      seguir.onclick = () => jugar(guardada, false);
       partes.push(seguir);
     }
     panel.replaceChildren(...partes, formulario, comoSeJuega());
