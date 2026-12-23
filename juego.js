@@ -14,6 +14,8 @@
   const tablero = Tablero.montar(document.getElementById("tablero"), CASILLAS);
   const voz = document.getElementById("voz"); // lo que oye quien usa lector de pantalla
   let partida = null;
+  /** @type {{ titulo: string, notas: Record<number, string> } | null} lo que muestra el panel durante el sorteo */
+  let sorteo = null;
   let usadas = leer(CLAVE_USADAS, (v) => Array.isArray(v) && v.every((x) => typeof x === "string")) ?? [];
 
   // --- Guardado en el navegador ---
@@ -45,9 +47,8 @@
 
   function filaJugador(jugador, indice) {
     const fila = crear("li", indice === partida.turno ? "jugador con-turno" : "jugador");
-    const cuenta = crear("span", "cuenta", jugador.enFinal
-      ? "En la final"
-      : `${jugador.fichas.length} de ${partida.meta} fichas`);
+    const progreso = jugador.enFinal ? "En la final" : `${jugador.fichas.length} de ${partida.meta} fichas`;
+    const cuenta = crear("span", "cuenta", sorteo ? sorteo.notas[indice] ?? "Le falta tirar" : progreso);
     const fichero = crear("div", "fichero");
     TEMAS.forEach((tema) => {
       const hueco = crear("i");
@@ -69,7 +70,7 @@
   /** Pinta el panel: de quién es el turno, qué puede hacer y cómo va cada uno. */
   function pintar(mensaje, ...acciones) {
     const turno = crear("section", "turno");
-    const titulo = crear("h2", "", `Turno de ${L.actual(partida).nombre}`);
+    const titulo = crear("h2", "", sorteo?.titulo ?? `Turno de ${L.actual(partida).nombre}`);
     const texto = crear("p", "", mensaje);
     voz.textContent = `${titulo.textContent}. ${mensaje}`;
     turno.append(titulo, texto, ...acciones);
@@ -217,28 +218,41 @@
   /** Antes de empezar, cada uno tira un dado: sale el más alto y los empatados repiten. */
   async function sortearSalida() {
     const nombre = (indice) => partida.jugadores[indice].nombre;
-    const marcador = (tiradas) => tiradas.map((t) => `${nombre(t.indice)}: ${t.valor}.`).join(" ");
+    const anotarEnPanel = (indices, nota) => {
+      sorteo = { ...sorteo, notas: { ...sorteo.notas, ...Object.fromEntries(indices.map((i) => [i, nota])) } };
+    };
+    sorteo = { titulo: "¿Quién empieza?", notas: {} };
     let candidatos = partida.jugadores.map((_, indice) => indice);
-    let aviso = "Sorteo: empieza quien saque el número más alto.";
+    let aviso = "Empieza la partida quien saque el número más alto.";
     while (candidatos.length > 1) {
       let tiradas = [];
       for (const indice of candidatos) {
         partida = { ...partida, turno: indice };
-        const valor = await tirarEnSorteo(`${aviso} ${marcador(tiradas)}`.trim());
+        const valor = await tirarEnSorteo(`${aviso} Tira ${nombre(indice)}.`);
         tiradas = [...tiradas, { indice, valor }];
+        anotarEnPanel([indice], `Ha sacado ${valor}`);
       }
-      candidatos = L.masAltos(tiradas);
-      aviso = candidatos.length > 1
-        ? `${marcador(tiradas)} Empate: vuelven a tirar ${new Intl.ListFormat("es").format(candidatos.map(nombre))}.`
-        : `${marcador(tiradas)} Empieza ${nombre(candidatos[0])}.`;
+      const ganadores = L.masAltos(tiradas);
+      const mayor = Math.max(...tiradas.map((t) => t.valor));
+      if (ganadores.length > 1) {
+        aviso = `Empate a ${mayor}: repiten ${new Intl.ListFormat("es").format(ganadores.map(nombre))}.`;
+        anotarEnPanel(candidatos, "Fuera del sorteo");
+        anotarEnPanel(ganadores, "Empate, repite");
+      } else {
+        const huboEmpate = aviso.startsWith("Empate");
+        aviso = huboEmpate ? `Gana el desempate con un ${mayor}.` : `Ha sacado el número más alto: un ${mayor}.`;
+      }
+      candidatos = ganadores;
     }
     partida = { ...partida, turno: candidatos[0] };
+    sorteo = { ...sorteo, titulo: `Empieza ${nombre(candidatos[0])}` };
     if (partida.jugadores.every((j) => j.esMaquina)) {
       pintar(aviso);
       await esperar(PAUSA_MS * 2);
     } else {
-      await pedirPulsacion(aviso, "Empezar");
+      await pedirPulsacion(aviso, "Empezar la partida");
     }
+    sorteo = null;
   }
 
   async function tirarYMover(mensaje) {
