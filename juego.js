@@ -468,7 +468,9 @@
       seguir.onclick = () => jugar(guardada, false);
       partes.push(seguir);
     }
-    panel.replaceChildren(...partes, formulario, comoSeJuega());
+    const proponer = boton("Proponer una pregunta", "boton claro");
+    proponer.onclick = () => Proponer.abrir();
+    panel.replaceChildren(...partes, formulario, proponer, comoSeJuega());
     tablero.ponerPeones([0, 1, 2, 3].map(() => ({ pos: 0, enFinal: false })));
   }
 
