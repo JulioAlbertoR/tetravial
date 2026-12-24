@@ -75,10 +75,24 @@ test("robar pasa la ficha del rival al jugador", () => {
   assert.deepEqual(partida.jugadores.map((j) => j.fichas), [["cine"], ["arte"]]);
 });
 
-test("no se puede robar lo que ya tienes ni a quien está en la final", () => {
+test("no se puede robar lo que ya tienes", () => {
   const repetida = con(con(nueva(), 0, { fichas: ["cine"] }), 1, { fichas: ["cine"] });
   assert.deepEqual(L.robables(repetida), []);
-  assert.deepEqual(L.robables(con(nueva(), 1, { fichas: ["arte"], enFinal: true })), []);
+});
+
+test("robar a quien está en el centro lo saca de la final si deja de tener las fichas necesarias", () => {
+  const justas = con(nueva(), 1, { fichas: ["cine", "arte", "musica", "ciencia"], enFinal: true, pos: 7 });
+  assert.equal(L.robables(justas).length, 4);
+  const robo = { acierto: true, tipo: "robo", tema: "cine", victima: 1 };
+  const sacado = L.anotar(justas, robo).partida.jugadores[1];
+  assert.deepEqual([sacado.enFinal, sacado.pos, sacado.fichas.length], [false, 7, 3]);
+  assert.equal(L.anotar(justas, { ...robo, acierto: false }).partida.jugadores[1].enFinal, true);
+});
+
+test("a quien le sobra una ficha, un robo no lo saca del centro", () => {
+  const sobrada = con(nueva(), 1, { fichas: ["cine", "arte", "musica", "ciencia", "deportes"], enFinal: true });
+  const { partida } = L.anotar(sobrada, { acierto: true, tipo: "robo", tema: "cine", victima: 1 });
+  assert.equal(partida.jugadores[1].enFinal, true);
 });
 
 test("al llegar a la meta se pasa a la final y se acaba el turno", () => {

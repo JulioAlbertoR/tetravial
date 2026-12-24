@@ -74,13 +74,19 @@
     ({ ...partida, tiradas: 0, turno: (partida.turno + 1) % partida.jugadores.length });
   const faltan = (jugador, temas) => temas.filter((t) => !jugador.fichas.includes(t));
 
-  /** Fichas de los rivales que al jugador le faltan. */
+  /** Fichas de los rivales que al jugador le faltan, también las de quien espera en el centro. */
   function robables(partida) {
     const { fichas } = actual(partida);
     return partida.jugadores.flatMap((rival, victima) =>
-      (victima === partida.turno || rival.enFinal ? [] : rival.fichas)
+      (victima === partida.turno ? [] : rival.fichas)
         .filter((tema) => !fichas.includes(tema))
         .map((tema) => ({ tema, victima })));
+  }
+
+  /** Si al rival ya no le llegan las fichas, sale del centro y vuelve a su última casilla. */
+  function quitarFicha(partida, tema, victima) {
+    const fichas = partida.jugadores[victima].fichas.filter((t) => t !== tema);
+    return cambiar(partida, { fichas, enFinal: fichas.length >= partida.meta }, victima);
   }
 
   /**
@@ -94,9 +100,7 @@
     const otras = tipo === "doble" ? faltan(jugador, temas).filter((t) => t !== tema) : [];
     const ganadas = [...primera, ...(otras.length ? [alAzar(otras, azar)] : [])];
     const fichas = [...jugador.fichas, ...ganadas];
-    const sinRobada = tipo === "robo"
-      ? cambiar(partida, { fichas: partida.jugadores[victima].fichas.filter((t) => t !== tema) }, victima)
-      : partida;
+    const sinRobada = tipo === "robo" ? quitarFicha(partida, tema, victima) : partida;
     return { ganadas, partida: cambiar(sinRobada, { fichas, enFinal: fichas.length >= partida.meta }) };
   }
 
