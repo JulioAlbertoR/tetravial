@@ -162,6 +162,21 @@ dialog::backdrop { background: rgba(27, 31, 74, .45); }
 .jugador select { width: 6.2rem; }
 .enlace { grid-column: 2 / -1; justify-self: end; border: 0; background: none; padding: .3rem 0; min-height: 2rem; text-decoration: underline; font-size: .95rem; }
 
+/* Rangos */
+.rango { display: flex; align-items: center; gap: .35rem; font-size: .875rem; font-weight: 500; line-height: 1.2; }
+.jugador .rango { grid-column: 2 / -1; margin-top: -.2rem; }
+.insignia { flex: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--tinta); }
+.su-rango { grid-column: 2 / -1; }
+.su-rango:empty { display: none; }
+.ascenso { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; padding: .6rem .7rem; border-radius: .5rem; background: #fff3c4; font-weight: 700; }
+.ascenso .rango { font-size: 1rem; font-weight: 700; }
+.resumen { list-style: none; padding: 0; display: grid; gap: .3rem; }
+.resumen:empty { display: none; }
+.rangos { list-style: none; padding: .4rem 0 0; display: grid; gap: .45rem; }
+.rangos li { display: flex; justify-content: space-between; gap: .6rem; }
+.rangos .rango { font-size: 1rem; }
+.rangos .cuenta { font-variant-numeric: tabular-nums; }
+
 /* Proponer una pregunta */
 .propuesta { display: grid; gap: 1rem; }
 .campo { display: grid; gap: .3rem; font-weight: 700; }

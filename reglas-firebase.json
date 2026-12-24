@@ -44,6 +44,9 @@
             "maquina": {
               ".validate": "newData.isBoolean()"
             },
+            "rango": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12 && newData.val() % 1 === 0"
+            },
             "$otro": {
               ".validate": false
             }

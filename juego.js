@@ -3,7 +3,7 @@
   const L = Logica;
   const { crear, icono, peon, rotulo, esperar, ESQUINAS, COLORES_JUGADOR } = Tablero;
   const { temaDe } = Carta;
-  const { boton, selector, grupo, NIVELES, METAS } = Controles;
+  const { boton, selector, grupo, rango, NIVELES, METAS } = Controles;
   const VERSION = Number(new URL(document.currentScript.src).searchParams.get("v"));
   const IDS = TEMAS.map((t) => t.id);
   const PREGUNTAS = Object.fromEntries(IDS.map((id) => [id, L.leerPreguntas(BANCO[id])]));
@@ -20,6 +20,9 @@
   let partida = null;
   /** La partida a distancia (mesa.js y online.js), o null si se juega en una sola pantalla. */
   let mesa = null;
+  let puntosGanados = {}; // en esta partida: índice del jugador -> puntos
+  let contestadaAqui = false; // la última pregunta
+  let ascenso = null; // { nombre, numero } de quien acaba de subir de rango
   /** @type {{ titulo: string, notas: Record<number, string> } | null} lo que muestra el panel durante el sorteo */
   let sorteo = null;
   let usadas = leer(CLAVE_USADAS, (v) => Array.isArray(v) && v.every((x) => typeof x === "string")) ?? [];
@@ -66,6 +69,47 @@
 
   const salir = () => (mesa ? location.assign(location.pathname) : location.reload());
 
+  // --- Rangos ---
+
+  /** Si es una persona que juega en este dispositivo: sus puntos se guardan aquí. */
+  const esDeAqui = (indice) => !partida.jugadores[indice].esMaquina && (!mesa || mesa.esMio(indice));
+
+  /** @returns {number | null} */
+  function rangoDe(indice) {
+    if (esDeAqui(indice)) return Rangos.de(partida.jugadores[indice].nombre)?.numero ?? null;
+    const numero = mesa?.rangos[indice];
+    return Rangos.esRango(numero) ? numero : null;
+  }
+
+  const rivales = () => partida.jugadores.filter((_, i) => i !== partida.turno);
+
+  function premiar(puntos) {
+    if (!puntos) return;
+    const { nombre } = L.actual(partida);
+    const premio = Rangos.sumar(nombre, puntos);
+    if (!premio) return;
+    puntosGanados = { ...puntosGanados, [partida.turno]: (puntosGanados[partida.turno] ?? 0) + puntos };
+    if (premio.sube) ascenso = { nombre, numero: premio.rango.numero };
+  }
+
+  function avisoDeAscenso() {
+    const nodo = crear("p", "ascenso", `¡${ascenso.nombre} sube de rango! `);
+    nodo.append(rango(ascenso.numero));
+    return nodo;
+  }
+
+  /** Al terminar: lo que ha ganado cada persona de este dispositivo y lo que le falta para subir. */
+  function resumenDePuntos() {
+    const lista = crear("ul", "resumen");
+    Object.entries(puntosGanados).forEach(([indice, puntos]) => {
+      const { nombre } = partida.jugadores[indice];
+      const { siguiente, faltan } = Rangos.de(nombre);
+      const meta = siguiente ? `Le faltan ${faltan} para «${siguiente}».` : "Ya tiene el rango más alto.";
+      lista.append(crear("li", "", `${nombre} gana ${puntos} puntos. ${meta}`));
+    });
+    return lista;
+  }
+
   // --- Panel ---
 
   function filaJugador(jugador, indice) {
@@ -90,7 +134,8 @@
       hueco.append(icono(tema.icono));
       fichero.append(hueco);
     });
-    fila.append(peon(COLORES_JUGADOR[indice]), crear("b", "", jugador.nombre), cuenta, fichero);
+    const numero = rangoDe(indice);
+    fila.append(peon(COLORES_JUGADOR[indice]), crear("b", "", jugador.nombre), cuenta, ...(numero ? [rango(numero)] : []), fichero);
     return fila;
   }
 
@@ -107,7 +152,7 @@
     const titulo = crear("h2", "", sorteo?.titulo ?? tituloTurno());
     const texto = crear("p", "", mensaje);
     voz.textContent = `${titulo.textContent}. ${mensaje}`;
-    turno.append(titulo, texto, ...acciones);
+    turno.append(titulo, texto, ...(ascenso ? [avisoDeAscenso()] : []), ...acciones);
     const lista = crear("ul", "jugadores");
     lista.append(...partida.jugadores.map(filaJugador));
     const fuera = boton("Salir al inicio", "boton claro");
@@ -206,11 +251,14 @@
       const acierta = L.aciertaMaquina(jugador.nivel, pregunta.dificultad);
       return { r: respuestas.indexOf(acierta ? pregunta.correcta : L.alAzar(pregunta.malas)), ayuda: false };
     };
-    const { acierto, gastaAyuda } = await Carta.preguntar({
+    let mia = null; // lo que se ha contestado aquí: ni la máquina ni el repaso de una partida online dan puntos
+    const { acierto, gastaAyuda, elegida } = await Carta.preguntar({
       pregunta, respuestas, tema, nota, jugador, interactiva: meToca(), online: Boolean(mesa),
       segundos: mesa ? mesa.segundos : partida.conReloj && SEGUNDOS,
-      decidir: (persona) => decidir(persona, responderMaquina),
+      decidir: (persona) => decidir(async () => (mia = await persona()), responderMaquina),
     });
+    contestadaAqui = mia !== null && mia.r === elegida;
+    if (acierto && contestadaAqui) premiar(Rangos.porAcierto({ dificultad: pregunta.dificultad, rivales: rivales() }));
     if (gastaAyuda && jugador.ayudas > 0) partida = L.cambiar(partida, { ayudas: jugador.ayudas - 1 });
     return acierto;
   }
@@ -402,10 +450,11 @@
     const ganador = L.actual(partida);
     guardarPartida(null);
     mesa?.terminar();
+    if (contestadaAqui) premiar(Rangos.porGanar({ meta: partida.meta, nivel: ganador.nivel, rivales: rivales() }));
     Sonido.victoria();
     const otra = boton("Jugar otra partida");
     otra.onclick = salir;
-    pintar("Ha superado la final.", otra);
+    pintar("Ha superado la final.", resumenDePuntos(), otra);
     panel.querySelector("h2").textContent = `¡${ganador.nombre} gana la partida!`;
     panel.lastElementChild.remove();
     otra.focus();
@@ -422,6 +471,7 @@
       if (esNueva && partida.jugadores.length > 1) await sortearSalida();
       for (;;) {
         guardarPartida(partida);
+        ascenso = null;
         sonarTurno();
         if (L.actual(partida).enFinal) {
           if (await turnoFinal()) return celebrar();
@@ -456,9 +506,15 @@
       nombre.disabled = nivel.disabled = tipo.value === "nadie";
       fila.classList.toggle("vacio", tipo.value === "nadie");
     };
-    tipo.onchange = ajustar;
+    const suRango = crear("div", "su-rango");
+    const mostrarRango = () => {
+      const conocido = tipo.value === "persona" ? Rangos.de(nombre.value) : null;
+      suRango.replaceChildren(...(conocido?.puntos ? [rango(conocido.numero, `, ${conocido.puntos} puntos`)] : []));
+    };
+    tipo.onchange = () => { ajustar(); mostrarRango(); };
+    nombre.oninput = mostrarRango;
     ajustar();
-    fila.append(peon(COLORES_JUGADOR[i]), nombre, tipo, nivel);
+    fila.append(peon(COLORES_JUGADOR[i]), nombre, tipo, nivel, suRango);
     return fila;
   }
 
@@ -475,6 +531,28 @@
       "La dificultad se elige para cada jugador, así pueden jugar juntos mayores y pequeños.",
     ].forEach((regla) => lista.append(crear("li", "", regla)));
     nodo.append(crear("summary", "", "Cómo se juega"), lista);
+    return nodo;
+  }
+
+  function listaDeRangos() {
+    const nodo = crear("details");
+    const lista = crear("ol", "rangos");
+    Rangos.RANGOS.forEach(({ numero, desde }) => {
+      const fila = crear("li");
+      fila.append(rango(numero), crear("span", "cuenta", `${desde.toLocaleString("es")} puntos`));
+      lista.append(fila);
+    });
+    const { POR_ACIERTO, POR_GANAR } = Rangos;
+    const reglas = crear("ul", "nota");
+    [
+      `Cada acierto da ${POR_ACIERTO[1]} puntos si la pregunta es fácil, ${POR_ACIERTO[2]} si es normal y ${POR_ACIERTO[3]} si es difícil.`,
+      `Ganar da ${POR_GANAR[4]} puntos en una partida corta, ${POR_GANAR[7]} en una media y ${POR_GANAR[11]} en una larga. Con dificultad normal es la mitad más, y en difícil, el doble.`,
+      "Si juegas contra alguna persona, todo vale el doble que contra máquinas.",
+      "Nunca se baja de rango.",
+      "Escribe siempre el mismo nombre: los puntos van con él y se guardan en este navegador.",
+    ].forEach((regla) => reglas.append(crear("li", "", regla)));
+    nodo.append(crear("summary", "", "Los 12 rangos"),
+      reglas, lista);
     return nodo;
   }
 
@@ -531,7 +609,7 @@
     online.onclick = abrirOnline;
     const proponer = boton("Proponer una pregunta", "boton claro");
     proponer.onclick = () => Proponer.abrir();
-    panel.replaceChildren(...partes, formulario, online, proponer, comoSeJuega());
+    panel.replaceChildren(...partes, formulario, online, proponer, comoSeJuega(), listaDeRangos());
     tablero.ponerPeones([0, 1, 2, 3].map(() => ({ pos: 0, enFinal: false })));
   }
 

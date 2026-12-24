@@ -137,7 +137,7 @@
       seguir.focus();
       await Promise.race([pulsar(seguir), ...(online ? [esperar(LEE_ONLINE_MS)] : [])]);
     }
-    return { acierto, gastaAyuda: decision.ayuda };
+    return { acierto, gastaAyuda: decision.ayuda, elegida: decision.r };
   }
 
   /**

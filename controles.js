@@ -30,8 +30,27 @@
     return campo;
   }
 
+  const SIN_GANAR = "#d3d8e8";
+  const COLORES_INSIGNIA = [...TEMAS.map((t) => t.color), "#1b1f4a"];
+
+  /** Rueda de 12 porciones: hay tantas de color como el número del rango. */
+  function insignia(numero) {
+    const nodo = crear("i", "insignia");
+    const porciones = COLORES_INSIGNIA.map((color, i) =>
+      `${i < numero ? color : SIN_GANAR} ${i * 30}deg ${(i + 1) * 30}deg`);
+    nodo.style.background = `conic-gradient(${porciones.join(", ")})`;
+    return nodo;
+  }
+
+  /** @param {number} numero del 1 al 12 */
+  function rango(numero, detalle = "") {
+    const nodo = crear("small", "rango");
+    nodo.append(insignia(numero), crear("span", "", `${Rangos.RANGOS[numero - 1].nombre}${detalle}`));
+    return nodo;
+  }
+
   const NIVELES = [["1", "Fácil"], ["2", "Normal"], ["3", "Difícil"]];
   const METAS = [["4", "4, corta"], ["7", "7, media"], ["11", "11, larga"]];
 
-  raiz.Controles = { boton, selector, grupo, NIVELES, METAS };
+  raiz.Controles = { boton, selector, grupo, rango, NIVELES, METAS };
 })(globalThis);

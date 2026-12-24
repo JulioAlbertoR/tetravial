@@ -1,7 +1,7 @@
 // Pantallas para jugar a distancia: entrar con un código, esperar en la sala y empezar.
 (function (raiz) {
   const { crear, peon, COLORES_JUGADOR } = Tablero;
-  const { boton, selector, grupo, NIVELES, METAS } = Controles;
+  const { boton, selector, grupo, rango, NIVELES, METAS } = Controles;
   const LETRAS = "BCDFGHJKLMNPQRSTVWXYZ23456789"; // sin vocales, para que no salgan palabras
   const LARGO_CODIGO = 5;
   const PUESTOS = 4;
@@ -39,6 +39,13 @@
     const nombre = crear("input");
     Object.assign(nombre, { type: "text", name: "nombre", maxLength: 16, autocomplete: "nickname", value: recordado(CLAVE_NOMBRE) });
     const nivel = selector("nivel", "Dificultad de tus preguntas", NIVELES, "2");
+    const suRango = crear("p", "nota");
+    const mostrarRango = () => {
+      const mio = Rangos.de(nombre.value);
+      suRango.replaceChildren(...(mio ? [rango(mio.numero, `, ${mio.puntos} puntos`)] : []));
+    };
+    nombre.oninput = mostrarRango;
+    mostrarRango();
     const quien = crear("div", "dos");
     quien.append(campo("Tu nombre", nombre), campo("Dificultad", nivel));
 
@@ -53,7 +60,8 @@
     volver.onclick = volverAlInicio;
 
     const intentar = async (accion) => {
-      const yo = { nombre: nombre.value.replace(/\s+/g, " ").trim(), nivel: Number(nivel.value) };
+      const miNombre = nombre.value.replace(/\s+/g, " ").trim();
+      const yo = { nombre: miNombre, nivel: Number(nivel.value), rango: Rangos.de(miNombre)?.numero ?? 1 };
       error.textContent = yo.nombre ? "" : "Escribe tu nombre para que te reconozcan.";
       if (!yo.nombre) return nombre.focus();
       recordar(CLAVE_NOMBRE, yo.nombre);
@@ -74,11 +82,11 @@
       e.preventDefault();
       intentar((yo) => entrarEnSala(casillaCodigo.value, yo));
     };
-    formulario.append(quien, ...(codigo ? [union, error, nueva] : [nueva, union, error]));
+    formulario.append(quien, suRango, ...(codigo ? [union, error, nueva] : [nueva, union, error]));
     panel.replaceChildren(crear("h2", "", "Jugar online"),
       crear("p", "", "Cada uno juega desde su móvil u ordenador. Crea una sala y comparte el enlace, o entra con el código que te han dado."),
       formulario,
-      crear("p", "nota", "Los demás verán el nombre que escribas. La sala se guarda en Firebase, un servicio de Google."), volver);
+      crear("p", "nota", "Los demás verán el nombre que escribas y tu rango. La sala se guarda en Firebase, un servicio de Google."), volver);
     (nombre.value ? (codigo ? entrar : nueva) : nombre).focus({ preventScroll: true });
   }
 
@@ -162,10 +170,10 @@
       mesa.actualizar(sala);
       if (sala.fase === "sala") return pintarSala(codigo, uid, sala);
       empezada = true;
-      const jugadores = Object.keys(sala.asientos).sort().map((i) => sala.asientos[i])
-        .map((a) => ({ nombre: a.nombre, esMaquina: a.maquina, nivel: a.nivel }));
+      const asientos = Object.keys(sala.asientos).sort().map((i) => sala.asientos[i]);
+      const jugadores = asientos.map((a) => ({ nombre: a.nombre, esMaquina: a.maquina, nivel: a.nivel }));
       return entorno.alEmpezar(Logica.crearPartida({ jugadores, meta: sala.meta }), {
-        ...mesa, segundos: sala.segundos, terminar: () => recordar(CLAVE_SALA, null),
+        ...mesa, segundos: sala.segundos, rangos: asientos.map((a) => a.rango), terminar: () => recordar(CLAVE_SALA, null),
         alCambiar: (avisar) => { avisarAlJuego = avisar; },
       });
     };
@@ -208,6 +216,7 @@
     } else {
       fila.append(crear("span", "cuenta", NIVELES.find(([n]) => Number(n) === asiento.nivel)[1]));
     }
+    if (Rangos.esRango(asiento.rango)) fila.append(rango(asiento.rango));
     if (soyAnfitrion && asiento.uid !== uid) {
       const quitar = boton("Quitar", "enlace");
       quitar.setAttribute("aria-label", `Quitar a ${asiento.nombre}`);
