@@ -22,6 +22,7 @@
   let mesa = null;
   let puntosGanados = {}; // en esta partida: índice del jugador -> puntos
   let contestadaAqui = false; // la última pregunta
+  let participa = false; // si aquí se ha decidido algo: volver a una partida online ya jugada no cuenta
   let ascenso = null; // { nombre, numero } de quien acaba de subir de rango
   /** @type {{ titulo: string, notas: Record<number, string> } | null} lo que muestra el panel durante el sorteo */
   let sorteo = null;
@@ -56,8 +57,9 @@
   /** Todo lo que no es seguro (azar o elección) pasa por aquí, para que a distancia valga lo mismo para todos. */
   function decidir(persona, maquina) {
     const { esMaquina } = L.actual(partida);
-    if (mesa) return mesa.decidir({ asiento: partida.turno, esMaquina, persona, maquina });
-    return esMaquina ? maquina() : persona();
+    const aqui = () => { participa = true; return persona(); };
+    if (mesa) return mesa.decidir({ asiento: partida.turno, esMaquina, persona: aqui, maquina });
+    return esMaquina ? maquina() : aqui();
   }
   const sortear = (azar) => decidir(async () => azar(), async () => azar());
   const puestoAlAzar = (lista) => Math.floor(Math.random() * lista.length);
@@ -83,11 +85,19 @@
 
   const rivales = () => partida.jugadores.filter((_, i) => i !== partida.turno);
 
+  /** Si ese jugador es el dueño del perfil de este navegador, lo que gana va también a su perfil. */
+  function anotarEnPerfil(indice, ganado) {
+    if (!esDeAqui(indice) || !Perfil.es(partida.jugadores[indice].nombre)) return;
+    Perfil.anotar(ganado);
+    Cuenta.guardarPronto();
+  }
+
   function premiar(puntos) {
     if (!puntos) return;
     const { nombre } = L.actual(partida);
     const premio = Rangos.sumar(nombre, puntos);
     if (!premio) return;
+    anotarEnPerfil(partida.turno, { puntos });
     puntosGanados = { ...puntosGanados, [partida.turno]: (puntosGanados[partida.turno] ?? 0) + puntos };
     if (premio.sube) ascenso = { nombre, numero: premio.rango.numero };
   }
@@ -258,6 +268,7 @@
       decidir: (persona) => decidir(async () => (mia = await persona()), responderMaquina),
     });
     contestadaAqui = mia !== null && mia.r === elegida;
+    if (contestadaAqui) anotarEnPerfil(partida.turno, { temas: { [tema]: { bien: acierto ? 1 : 0, total: 1 } } });
     if (acierto && contestadaAqui) premiar(Rangos.porAcierto({ dificultad: pregunta.dificultad, rivales: rivales() }));
     if (gastaAyuda && jugador.ayudas > 0) partida = L.cambiar(partida, { ayudas: jugador.ayudas - 1 });
     return acierto;
@@ -451,6 +462,9 @@
     guardarPartida(null);
     mesa?.terminar();
     if (contestadaAqui) premiar(Rangos.porGanar({ meta: partida.meta, nivel: ganador.nivel, rivales: rivales() }));
+    const delPerfil = partida.jugadores.findIndex((j, i) => esDeAqui(i) && Perfil.es(j.nombre));
+    if (participa && delPerfil >= 0) anotarEnPerfil(delPerfil, { jugadas: 1, ganadas: delPerfil === partida.turno ? 1 : 0 });
+    Cuenta.sincronizar();
     Sonido.victoria();
     const otra = boton("Jugar otra partida");
     otra.onclick = salir;
@@ -514,6 +528,8 @@
     tipo.onchange = () => { ajustar(); mostrarRango(); };
     nombre.oninput = mostrarRango;
     ajustar();
+    if (i === 0) nombre.value = Perfil.leer()?.nombre ?? "";
+    mostrarRango();
     fila.append(peon(COLORES_JUGADOR[i]), nombre, tipo, nivel, suRango);
     return fila;
   }
@@ -549,7 +565,7 @@
       `Ganar da ${POR_GANAR[4]} puntos en una partida corta, ${POR_GANAR[7]} en una media y ${POR_GANAR[11]} en una larga. Con dificultad normal es la mitad más, y en difícil, el doble.`,
       "Si juegas contra alguna persona, todo vale el doble que contra máquinas.",
       "Nunca se baja de rango.",
-      "Escribe siempre el mismo nombre: los puntos van con él y se guardan en este navegador.",
+      "Escribe siempre el mismo nombre: los puntos van con él y se guardan en este navegador. Con un perfil los tienes en todos tus dispositivos.",
     ].forEach((regla) => reglas.append(crear("li", "", regla)));
     nodo.append(crear("summary", "", "Los 12 rangos"),
       reglas, lista);
@@ -609,7 +625,10 @@
     online.onclick = abrirOnline;
     const proponer = boton("Proponer una pregunta", "boton claro");
     proponer.onclick = () => Proponer.abrir();
-    panel.replaceChildren(...partes, formulario, online, proponer, comoSeJuega(), listaDeRangos());
+    const perfil = Perfil.leer();
+    const cuenta = boton(perfil ? `Mi perfil: ${perfil.nombre}` : "Guardar mi progreso", "boton claro");
+    cuenta.onclick = () => Cuenta.abrir();
+    panel.replaceChildren(...partes, formulario, online, cuenta, proponer, comoSeJuega(), listaDeRangos());
     tablero.ponerPeones([0, 1, 2, 3].map(() => ({ pos: 0, enFinal: false })));
   }
 
@@ -623,5 +642,14 @@
   sonido.onclick = () => sonido.setAttribute("aria-pressed", String(Sonido.alternar()));
 
   mostrarInicio();
+  Cuenta.iniciar({
+    usadas: () => usadas,
+    alTraerUsadas: (vistas) => {
+      usadas = [...new Set([...usadas, ...vistas])];
+      guardar(CLAVE_USADAS, usadas);
+    },
+    alCambiar: mostrarInicio, // la ventana del perfil solo se abre desde el inicio
+    alSincronizar: () => panel.querySelectorAll("[name^=nombre]").forEach((nombre) => nombre.oninput()),
+  });
   if (new URLSearchParams(location.search).has("sala")) abrirOnline(); // enlace compartido
 })();

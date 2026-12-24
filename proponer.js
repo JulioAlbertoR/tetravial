@@ -53,17 +53,7 @@
     return nodo;
   }
 
-  function mostrar(titulo, ...partes) {
-    const cuerpo = crear("div", "carta-cuerpo");
-    const cabecera = crear("h2", "", titulo);
-    cabecera.id = "proponer-titulo";
-    cabecera.tabIndex = -1;
-    cuerpo.append(cabecera, ...partes);
-    dialogo.replaceChildren(cuerpo);
-    if (!dialogo.open) dialogo.showModal();
-    dialogo.scrollTop = 0;
-    cabecera.focus();
-  }
+  const mostrar = (titulo, ...partes) => Controles.mostrarEn(dialogo, titulo, ...partes);
 
   function mostrarGracias() {
     const otra = crear("button", "boton", "Proponer otra");

@@ -1,4 +1,4 @@
-// Conexión con Firebase, el servicio de Google que une los dispositivos. Solo se carga al jugar online.
+// Conexión con Firebase, el servicio de Google que une los dispositivos. Solo se carga al jugar online o al usar un perfil.
 (function (raiz) {
   const LIBRERIA = "https://www.gstatic.com/firebasejs/13.5.1";
   // Estos datos son públicos: identifican el proyecto, no dan permisos. Los permisos están en reglas-firebase.json.
@@ -10,28 +10,74 @@
     appId: "1:297227442384:web:3c80845b6f7392377fe6d5",
   };
   let conexion = null;
+  let anonima = null;
+  let auth = null; // funciones de la sesión
+  let sesion = null;
   let bd = null; // funciones de la base de datos
   let base = null;
 
   async function conectar() {
-    const [app, auth, database] = await Promise.all(
+    const [app, identidad, database] = await Promise.all(
       ["app", "auth", "database"].map((parte) => import(`${LIBRERIA}/firebase-${parte}.js`)));
     const proyecto = app.initializeApp(PROYECTO);
-    const sesion = auth.getAuth(proyecto);
-    await sesion.authStateReady(); // el mismo navegador conserva su identidad anónima y su sitio en la sala
-    const usuario = sesion.currentUser ?? (await auth.signInAnonymously(sesion)).user;
+    const abierta = identidad.getAuth(proyecto);
+    abierta.languageCode = "es";
+    await abierta.authStateReady(); // el mismo navegador conserva su identidad y su sitio en la sala
+    auth = identidad;
+    sesion = abierta;
     bd = database;
     base = database.getDatabase(proyecto);
-    return usuario.uid;
   }
 
-  /** @returns {Promise<string>} identidad anónima de este navegador */
-  function entrar() {
+  function preparar() {
     conexion ??= conectar().catch((error) => {
       conexion = null; // para poder reintentar
       throw error;
     });
     return conexion;
+  }
+
+  /** @returns {Promise<string>} identidad de este navegador: la de su perfil o, si no tiene, una anónima */
+  async function entrar() {
+    await preparar();
+    if (sesion.currentUser) return sesion.currentUser.uid;
+    anonima ??= auth.signInAnonymously(sesion).finally(() => { anonima = null; });
+    return (await anonima).user.uid;
+  }
+
+  // --- Perfiles con cuenta de Google ---
+
+  const conGoogle = () => (sesion.currentUser && !sesion.currentUser.isAnonymous ? sesion.currentUser : null);
+  function proveedor() {
+    const google = new auth.GoogleAuthProvider();
+    google.setCustomParameters({ prompt: "select_account" }); // en un ordenador compartido, que se pueda elegir
+    return google;
+  }
+
+  /** @returns {Promise<string | null>} quién ha entrado con Google en este navegador */
+  const quienHaEntrado = async () => {
+    await preparar();
+    return conGoogle()?.uid ?? null;
+  };
+
+  /** Abre la ventana de Google. Hay que haber llamado antes a `preparar`: si se espera algo entre el clic y la ventana, el navegador la bloquea. */
+  const entrarConGoogle = async () => (await auth.signInWithPopup(sesion, proveedor())).user.uid;
+  const salir = () => auth.signOut(sesion);
+
+  const perfilDe = (uid) => bd.ref(base, `perfiles/${uid}`);
+  const leerPerfil = async (uid) => (await bd.get(perfilDe(uid))).val();
+  /** @param {(actual: object | null) => object} cambio @returns {Promise<object>} cómo ha quedado */
+  const cambiarPerfil = async (uid, cambio) =>
+    (await bd.runTransaction(perfilDe(uid), cambio, { applyLocally: false })).snapshot.val();
+
+  /** Borra el perfil y la cuenta de Firebase. Google pide confirmar la identidad en una ventana. @returns {Promise<boolean>} false si no había sesión */
+  async function borrarCuenta() {
+    const usuario = conGoogle();
+    if (!usuario) return false;
+    await auth.reauthenticateWithPopup(usuario, proveedor());
+    await bd.remove(perfilDe(usuario.uid));
+    await auth.deleteUser(usuario);
+    return true;
   }
 
   const ref = (codigo, ruta = "") => bd.ref(base, `salas/${codigo}${ruta && `/${ruta}`}`);
@@ -87,5 +133,6 @@
     return () => { dejarConexion(); dejarMarca(); };
   }
 
-  raiz.Nube = { entrar, leer, crear, cambiar, apuntar, vigilar, estarPresente };
+  raiz.Nube = { preparar, entrar, quienHaEntrado, entrarConGoogle, salir, leerPerfil, cambiarPerfil, borrarCuenta,
+    leer, crear, cambiar, apuntar, vigilar, estarPresente };
 })(globalThis);

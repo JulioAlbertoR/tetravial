@@ -49,20 +49,26 @@
   /** @returns el rango de ese nombre en este navegador, o null si no es un nombre propio */
   const de = (nombre, almacen = raiz.localStorage) => (cuenta(nombre) ? segunPuntos(puntosDe(nombre, almacen)) : null);
 
+  /** @param {number | null} puntos null borra el nombre */
+  function poner(nombre, puntos, almacen = raiz.localStorage) {
+    const otros = leer(almacen).filter(([quien]) => quien !== clave(nombre));
+    try {
+      almacen.setItem(CLAVE, JSON.stringify(puntos === null ? otros : [...otros, [clave(nombre), puntos]]));
+    } catch (error) {
+      console.warn("No se han podido guardar los puntos", error); // se puede seguir jugando
+    }
+  }
+
   /** Suma puntos. @returns {{ rango: object, sube: boolean } | null} */
   function sumar(nombre, puntos, almacen = raiz.localStorage) {
     const antes = de(nombre, almacen);
     if (!antes) return null;
     const rango = segunPuntos(antes.puntos + puntos);
-    try {
-      almacen.setItem(CLAVE, JSON.stringify([...new Map(leer(almacen)).set(clave(nombre), rango.puntos)]));
-    } catch (error) {
-      console.warn("No se han podido guardar los puntos", error); // se puede seguir jugando
-    }
+    poner(nombre, rango.puntos, almacen);
     return { rango, sube: rango.numero > antes.numero };
   }
 
-  const api = { RANGOS, POR_ACIERTO, POR_GANAR, porAcierto, porGanar, esRango, segunPuntos, de, sumar };
+  const api = { RANGOS, POR_ACIERTO, POR_GANAR, porAcierto, porGanar, esRango, segunPuntos, clave, de, poner, sumar };
   raiz.Rangos = api;
   if (typeof module !== "undefined") module.exports = api;
 })(globalThis);

@@ -49,8 +49,21 @@
     return nodo;
   }
 
+  /** Llena una ventana y la abre si no lo estaba. */
+  function mostrarEn(dialogo, titulo, ...partes) {
+    const cuerpo = crear("div", "carta-cuerpo");
+    const cabecera = crear("h2", "", titulo);
+    cabecera.id = `${dialogo.id}-titulo`;
+    cabecera.tabIndex = -1;
+    cuerpo.append(cabecera, ...partes);
+    dialogo.replaceChildren(cuerpo);
+    if (!dialogo.open) dialogo.showModal();
+    dialogo.scrollTop = 0;
+    cabecera.focus();
+  }
+
   const NIVELES = [["1", "Fácil"], ["2", "Normal"], ["3", "Difícil"]];
   const METAS = [["4", "4, corta"], ["7", "7, media"], ["11", "11, larga"]];
 
-  raiz.Controles = { boton, selector, grupo, rango, NIVELES, METAS };
+  raiz.Controles = { boton, selector, grupo, rango, mostrarEn, NIVELES, METAS };
 })(globalThis);

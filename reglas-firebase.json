@@ -68,6 +68,50 @@
           ".validate": false
         }
       }
+    },
+    "perfiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com'",
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com'",
+        ".validate": "newData.hasChildren(['nombre', 'puntos', 'jugadas', 'ganadas', 'envio'])",
+        "nombre": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
+        },
+        "puntos": {
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 10000000 && (!data.exists() || newData.val() >= data.val())"
+        },
+        "jugadas": {
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000000 && (!data.exists() || newData.val() >= data.val())"
+        },
+        "ganadas": {
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000000 && (!data.exists() || newData.val() >= data.val())"
+        },
+        "envio": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "temas": {
+          "$tema": {
+            ".validate": "$tema.matches(/^[a-z]{3,20}$/) && newData.hasChildren(['bien', 'total']) && newData.child('bien').val() <= newData.child('total').val()",
+            "bien": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000000 && (!data.exists() || newData.val() >= data.val())"
+            },
+            "total": {
+              ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000000 && (!data.exists() || newData.val() >= data.val())"
+            },
+            "$otro": {
+              ".validate": false
+            }
+          }
+        },
+        "usadas": {
+          "$tema": {
+            ".validate": "$tema.matches(/^[a-z]{3,20}$/) && newData.isString() && newData.val().length <= 2000"
+          }
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
     }
   }
 }

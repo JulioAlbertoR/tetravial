@@ -37,7 +37,7 @@
     const error = crear("p", "error", aviso);
     error.setAttribute("role", "alert");
     const nombre = crear("input");
-    Object.assign(nombre, { type: "text", name: "nombre", maxLength: 16, autocomplete: "nickname", value: recordado(CLAVE_NOMBRE) });
+    Object.assign(nombre, { type: "text", name: "nombre", maxLength: 16, autocomplete: "nickname", value: Perfil.leer()?.nombre ?? recordado(CLAVE_NOMBRE) });
     const nivel = selector("nivel", "Dificultad de tus preguntas", NIVELES, "2");
     const suRango = crear("p", "nota");
     const mostrarRango = () => {

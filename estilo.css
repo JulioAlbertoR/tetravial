@@ -177,6 +177,18 @@ dialog::backdrop { background: rgba(27, 31, 74, .45); }
 .rangos .rango { font-size: 1rem; }
 .rangos .cuenta { font-variant-numeric: tabular-nums; }
 
+/* Perfil */
+.aciertos { list-style: none; padding: 0; display: grid; gap: .4rem; }
+.aciertos li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .6rem; }
+.aciertos .cuenta { font-variant-numeric: tabular-nums; }
+.ficha { display: grid; place-content: center; width: 1.7rem; height: 1.7rem; border-radius: .3rem; }
+.ficha .icono { width: 1.15rem; }
+.acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; }
+.acciones .boton { font-size: 1rem; padding: .6rem; }
+.texto { max-width: 42rem; margin: 0 auto; padding: 2rem 1.2rem 3rem; min-height: 100vh; background: var(--papel); display: grid; align-content: start; gap: .9rem; }
+.texto h2 { margin-top: .8rem; font-size: 1.3rem; }
+.texto a, .nota a { color: #2450b8; }
+
 /* Proponer una pregunta */
 .propuesta { display: grid; gap: 1rem; }
 .campo { display: grid; gap: .3rem; font-weight: 700; }
