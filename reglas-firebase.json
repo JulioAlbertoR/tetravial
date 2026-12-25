@@ -31,7 +31,7 @@
         "asientos": {
           "$i": {
             ".write": "auth != null && root.child('salas/' + $codigo).child('fase').val() === 'sala' && (root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid || data.child('uid').val() === auth.uid || (!data.exists() && newData.child('uid').val() === auth.uid))",
-            ".validate": "$i.matches(/^[0-3]$/) && newData.hasChildren(['nombre', 'nivel', 'maquina']) && newData.child('maquina').val() !== newData.child('uid').exists()",
+            ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['nombre', 'nivel', 'maquina']) && newData.child('maquina').val() !== newData.child('uid').exists()",
             "uid": {
               ".validate": "newData.val() === auth.uid || newData.val() === data.val()"
             },
@@ -61,7 +61,7 @@
         "registro": {
           ".write": "auth != null && root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid && !newData.exists() && newData.parent().child('fase').val() === 'sala'",
           "$n": {
-            ".write": "auth != null && !data.exists() && newData.exists() && root.child('salas/' + $codigo).child('fase').val() === 'juego' && (root.child('salas/' + $codigo).child('asientos/0/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/1/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/2/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/3/uid').val() === auth.uid)",
+            ".write": "auth != null && !data.exists() && newData.exists() && root.child('salas/' + $codigo).child('fase').val() === 'juego' && (root.child('salas/' + $codigo).child('asientos/0/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/1/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/2/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/3/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/4/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/5/uid').val() === auth.uid)",
             ".validate": "$n.matches(/^(0|[1-9][0-9]{0,3})$/) && newData.isString() && newData.val().length <= 200"
           }
         },

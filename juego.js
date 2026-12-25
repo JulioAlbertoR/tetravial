@@ -11,6 +11,7 @@
   const CLAVE_PARTIDA = "tetravial.partida";
   const CLAVE_USADAS = "tetravial.usadas";
   const PAUSA_MS = 1000;
+  const PUESTOS = Array.from({ length: L.MAX_JUGADORES }, (_, i) => i);
   const SEGUNDOS = 30;
 
   const panel = document.getElementById("panel");
@@ -611,7 +612,7 @@
     return {
       meta: Number(datos.get("meta")),
       conReloj: datos.get("reloj") === "si",
-      jugadores: [0, 1, 2, 3].filter((i) => datos.get(`tipo${i}`) !== "nadie").map((i) => {
+      jugadores: PUESTOS.filter((i) => datos.get(`tipo${i}`) !== "nadie").map((i) => {
         const esMaquina = datos.get(`tipo${i}`) === "maquina";
         const nombre = datos.get(`nombre${i}`).trim() || `${esMaquina ? "Máquina" : "Jugador"} ${i + 1}`;
         return { nombre, esMaquina, nivel: Number(datos.get(`nivel${i}`)) };
@@ -631,7 +632,7 @@
     titulo.append(rotulo("TETRAVIAL"), crear("span", "oculto", "Tetravial"));
     const formulario = crear("form", "formulario");
     const asientos = crear("fieldset");
-    asientos.append(crear("legend", "", "Quién juega"), ...[0, 1, 2, 3].map(asiento));
+    asientos.append(crear("legend", "", "Quién juega"), ...PUESTOS.map(asiento));
     const error = crear("p", "error");
     error.setAttribute("role", "alert");
     const empezar = crear("button", "boton", "Empezar la partida");
@@ -663,7 +664,7 @@
     const cuenta = boton(perfil ? `Mi perfil: ${perfil.nombre}` : "Guardar mi progreso", "boton claro");
     cuenta.onclick = () => Cuenta.abrir();
     panel.replaceChildren(...partes, formulario, online, cuenta, proponer, comoSeJuega(), listaDeRangos());
-    tablero.ponerPeones([0, 1, 2, 3].map(() => ({ pos: 0, enFinal: false })));
+    tablero.ponerPeones(PUESTOS.map(() => ({ pos: 0, enFinal: false })));
   }
 
   const vista = document.getElementById("vista");

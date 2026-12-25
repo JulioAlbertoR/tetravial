@@ -3,6 +3,7 @@
   const CASILLAS = 48;
   const POR_LADO = 12;
   const ESQUINAS = ["comodin", "robo", "ayuda", "doble"];
+  const MAX_JUGADORES = 6;
   const MAX_TIRADAS = 3;
   const PREGUNTAS_FINAL = 4;
   const ACIERTOS_FINAL = 3;
@@ -184,13 +185,13 @@
       && typeof j.esMaquina === "boolean" && Array.isArray(j.fichas) && j.fichas.every((t) => temas.includes(t))
       && j.enFinal === (j.fichas.length >= partida.meta);
     return Boolean(partida) && Array.isArray(partida.jugadores)
-      && entero(partida.jugadores.length, 1, 4) && partida.jugadores.every(jugadorValido)
+      && entero(partida.jugadores.length, 1, MAX_JUGADORES) && partida.jugadores.every(jugadorValido)
       && entero(partida.turno, 0, partida.jugadores.length - 1) && entero(partida.meta, 1, temas.length)
       && entero(partida.tiradas, 0, MAX_TIRADAS) && typeof partida.conReloj === "boolean";
   }
 
   const api = {
-    PREGUNTAS_FINAL, ACIERTOS_FINAL, MAX_TIRADAS, alAzar, crearTablero, destinos, sonDobles, recorrido, crearPartida, masAltos,
+    PREGUNTAS_FINAL, ACIERTOS_FINAL, MAX_JUGADORES, MAX_TIRADAS, alAzar, crearTablero, destinos, sonDobles, recorrido, crearPartida, masAltos,
     actual, cambiar, sumarTirada, pasarTurno, faltan, robables, anotar, sigueTirando, superaFinal,
     leerPreguntas, elegirPregunta, barajar, destinoMaquina, aciertaMaquina, dadosMaquina, temaMaquina, tiempoDeLectura, partidaValida,
   };

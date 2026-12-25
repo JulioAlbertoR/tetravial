@@ -199,6 +199,12 @@ test("las dos mejores máquinas roban a quien está en el centro", () => {
   assert.equal(L.temaMaquina(maquina(4), [opciones[0]], () => 0).tema, "cine", "si no hay nadie, a cualquiera");
 });
 
+test("admite hasta seis jugadores", () => {
+  const de = (n) => L.crearPartida({ meta: 4, jugadores: Array.from({ length: n }, (_, i) => ({ nombre: `J${i}`, nivel: 2 })) });
+  assert.deepEqual([1, 4, 6, 7].map((n) => L.partidaValida(de(n), ids)), [true, true, true, false]);
+  assert.equal(L.pasarTurno({ ...de(6), turno: 5 }).turno, 0);
+});
+
 test("rechaza partidas guardadas estropeadas", () => {
   assert.equal(L.partidaValida(nueva(), ids), true);
   assert.equal(L.partidaValida(null, ids), false);

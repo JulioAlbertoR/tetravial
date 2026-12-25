@@ -5,8 +5,10 @@
   const PASO_MS = 190;
   const TIRADA_MS = 1500;
   const BOTES = [0.38, 0.76]; // en qué parte de la tirada toca el dado el tablero
-  const COLORES_JUGADOR = ["#e5262f", "#1f8f4d", "#f0b400", "#7a3fd1"];
-  const HUECOS = [[-0.24, 0.02], [0.24, 0.02], [-0.24, 0.42], [0.24, 0.42]]; // sitio de cada ficha en su casilla
+  const COLORES_JUGADOR = ["#e5262f", "#1f8f4d", "#f0b400", "#7a3fd1", "#1f7ae0", "#f4f6ff"];
+  // Sitio de cada ficha en su casilla: en dos filas de dos o, si son más de cuatro, de tres.
+  const HUECOS = [[-0.24, 0.02], [0.24, 0.02], [-0.24, 0.42], [0.24, 0.42]];
+  const HUECOS_DE_TRES = [[-0.32, 0.02], [0, 0.02], [0.32, 0.02], [-0.32, 0.42], [0, 0.42], [0.32, 0.42]];
   const ESQUINAS = {
     comodin: { nombre: "Comodín", icono: "M12 3l2.700 5.800 6.300.800-4.600 4.400 1.200 6.300L12 17.200 6.400 20.300l1.200-6.300L3 9.600l6.300-.800z" },
     robo: { nombre: "Robo", icono: "M7 20v-6L4 9l2-1 3 3V4a1.500 1.500 0 0 1 3 0v5-6a1.500 1.500 0 0 1 3 0v6-4a1.500 1.500 0 0 1 3 0v9l-2 6z" },
@@ -92,8 +94,8 @@
 
   const centroEje = (n) => (n === 1 ? 0.75 : n === 13 ? UNIDADES - 0.75 : n);
 
-  function posicion(casilla, hueco) {
-    const [dx, dy] = HUECOS[hueco];
+  function posicion(casilla, hueco, cuantos) {
+    const [dx, dy] = (cuantos > HUECOS.length ? HUECOS_DE_TRES : HUECOS)[hueco];
     if (casilla === "centro") return { x: 7 + dx * 2.4, y: 7 + dy * 2.4 - 0.2 };
     const { fila, col } = rejilla(casilla);
     return { x: centroEje(col) + dx, y: centroEje(fila) + dy };
@@ -118,6 +120,12 @@
       `${medida(0.25)} calc(${baja(GROSOR)} + ${medida(0.55)}) ${medida(1.3)} ${medida(0.15 - ENCOGE)} rgba(20, 30, 80, .5)`,
     ];
     return [...cortes, ...enLaMesa].join();
+  }
+
+  /** Una porción por tema, con los colores de las casillas. */
+  function ruedaDeTemas() {
+    const giro = 360 / TEMAS.length;
+    return `conic-gradient(${TEMAS.map(({ color }, i) => `${color} ${i * giro}deg ${(i + 1) * giro}deg`).join()})`;
   }
 
   /** Un espacio 3D encima del tablero. Cada cosa va en el suyo: juntas, el navegador las recorta entre sí en cada fotograma. */
@@ -171,6 +179,7 @@
     });
     const centro = crear("div", "centro");
     const meta = crear("div", "meta");
+    meta.style.background = ruedaDeTemas();
     meta.append(icono(ESQUINAS.comodin.icono));
     const rotuloLejano = rotulo("TETRAVIAL");
     rotuloLejano.classList.add("lejano");
@@ -185,7 +194,7 @@
     let peones = [];
 
     function colocar(indice, casilla) {
-      const { x, y } = posicion(casilla, indice);
+      const { x, y } = posicion(casilla, indice, peones.length);
       peones[indice].style.left = `${(x / UNIDADES) * 100}%`;
       peones[indice].style.top = `${(y / UNIDADES) * 100}%`;
     }

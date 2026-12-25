@@ -4,7 +4,7 @@
   const { boton, selector, grupo, rango, NIVELES, nivelesDe, nombreNivel, METAS } = Controles;
   const LETRAS = "BCDFGHJKLMNPQRSTVWXYZ23456789"; // sin vocales, para que no salgan palabras
   const LARGO_CODIGO = 5;
-  const PUESTOS = 4;
+  const PUESTOS = Logica.MAX_JUGADORES;
   const CLAVE_SALA = "tetravial.sala";
   const CLAVE_NOMBRE = "tetravial.nombre";
   const CLAVE_CREADAS = "tetravial.salas"; // [código, fecha] de las salas que he abierto
@@ -300,7 +300,7 @@
 
     const lista = crear("ul", "jugadores");
     lista.append(...ocupados.map((i, orden) => filaAsiento(codigo, uid, sala, i, COLORES_JUGADOR[orden])));
-    const partes = [titulo, crear("p", "", "Comparte el enlace o dicta el código. Pueden entrar hasta cuatro jugadores."), invitar, copiado, lista];
+    const partes = [titulo, crear("p", "", "Comparte el enlace o dicta el código. Pueden entrar hasta seis jugadores."), invitar, copiado, lista];
 
     if (soyAnfitrion) {
       if (libre !== undefined) {

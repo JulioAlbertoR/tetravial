@@ -68,7 +68,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .centro .rotulo { width: calc(var(--u) * 8.2); }
 .lejano { transform: rotate(180deg); }
-.meta { width: calc(var(--u) * 3.4); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: calc(var(--u) * .12) solid #fff; background: conic-gradient(#e5262f 0 25%, #1f8f4d 0 50%, #f0b400 0 75%, #7a3fd1 0); box-shadow: 0 calc(var(--u) * .08) calc(var(--u) * .2) rgba(4, 6, 28, .6), inset 0 calc(var(--u) * .06) calc(var(--u) * .12) rgba(4, 6, 28, .4); }
+.meta { width: calc(var(--u) * 3.4); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: calc(var(--u) * .12) solid #fff; box-shadow: 0 calc(var(--u) * .08) calc(var(--u) * .2) rgba(4, 6, 28, .6), inset 0 calc(var(--u) * .06) calc(var(--u) * .12) rgba(4, 6, 28, .4); }
 .meta .icono { width: 46%; padding: 6%; border-radius: 50%; background: #fff; color: var(--tinta); }
 
 /* Fichas */
