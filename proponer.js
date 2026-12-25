@@ -91,7 +91,7 @@
     const fila = crear("div", "dos");
     fila.append(
       campo("Tema", selector("tema", [["", "Elige uno"], ...TEMAS.map((t) => [t.id, t.nombre])])),
-      campo("Dificultad", selector("dificultad", [["1", "Fácil"], ["2", "Normal"], ["3", "Difícil"]])));
+      campo("Dificultad", selector("dificultad", Controles.NIVELES)));
     const malas = crear("fieldset");
     malas.append(crear("legend", "", "Tres respuestas falsas"), ...[1, 2, 3].map((n) => {
       const nodo = entrada("mala", Propuestas.RESPUESTA_MAX);

@@ -41,7 +41,7 @@ test("no molesta a respuestas normales: números, años y siglas", () => {
   for (const correcta of ["1492", "300.000 km/s", "H2O", "E. T.", "+", "3,14"]) assert.equal(problema({ correcta }), null, correcta);
 });
 
-test("las 440 preguntas del juego cumplen las normas de contenido", () => {
+test("todas las preguntas del juego cumplen las normas de contenido", () => {
   for (const id of ids) {
     require(`./preguntas/${id}.js`);
     for (const p of leerPreguntas(globalThis.BANCO[id])) {

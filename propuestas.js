@@ -51,7 +51,7 @@
     const todo = [texto, ...respuestas];
     const junto = todo.join(" ");
     if (!temas.includes(tema)) return "Elige un tema.";
-    if (![1, 2, 3].includes(dificultad)) return "Elige una dificultad.";
+    if (![1, 2, 3, 4].includes(dificultad)) return "Elige una dificultad.";
     if (malas.length !== 3 || todo.some((t) => !t)) return "Rellena la pregunta y las cuatro respuestas.";
     if (texto.length < PREGUNTA_MIN) return "La pregunta es demasiado corta.";
     if (texto.length > PREGUNTA_MAX) return `La pregunta no puede pasar de ${PREGUNTA_MAX} letras.`;

@@ -7,12 +7,12 @@
   const PREGUNTAS_FINAL = 4;
   const ACIERTOS_FINAL = 3;
   const DESFASE_POR_LADO = 3; // para que los lados no repitan el mismo orden de temas
-  const DIFICULTADES_POR_NIVEL = { 1: [1], 2: [1, 2, 3], 3: [2, 3] };
-  const ACIERTO_MAQUINA = { 1: 0.5, 2: 0.66, 3: 0.82 };
+  const DIFICULTADES_POR_NIVEL = { 1: [1], 2: [2, 3], 3: [3, 4], 4: [4] };
+  const ACIERTO_MAQUINA = { 1: 0.5, 2: 0.66, 3: 0.82, 4: 0.95 };
 
   /** @typedef {{ tipo: "tema", tema: string } | { tipo: "comodin" | "robo" | "ayuda" | "doble" }} Casilla */
   /** @typedef {{ casilla: number, pasos: number, sentido: 1 | -1 }} Destino */
-  /** @typedef {{ nombre: string, esMaquina: boolean, nivel: 1|2|3, pos: number, fichas: string[], ayudas: number, enFinal: boolean }} Jugador */
+  /** @typedef {{ nombre: string, esMaquina: boolean, nivel: 1|2|3|4, pos: number, fichas: string[], ayudas: number, enFinal: boolean }} Jugador */
   /** @typedef {{ jugadores: Jugador[], meta: number, conReloj: boolean, turno: number, tiradas: number }} Partida */
 
   const alAzar = (lista, azar = Math.random) => lista[Math.floor(azar() * lista.length)];
@@ -114,7 +114,7 @@
   function leerPreguntas(escrito) {
     return escrito.trim().split("\n").map((linea) => {
       const [dificultad, texto, correcta, ...malas] = linea.trim().split("|");
-      if (!["1", "2", "3"].includes(dificultad) || malas.length !== 3 || malas.includes("")) {
+      if (!["1", "2", "3", "4"].includes(dificultad) || malas.length !== 3 || malas.includes("")) {
         throw new Error(`Pregunta mal escrita: ${linea}`);
       }
       return { dificultad: Number(dificultad), texto, correcta, malas };
@@ -158,7 +158,7 @@
   /** Comprueba una partida leída del navegador antes de fiarse de ella. */
   function partidaValida(partida, temas) {
     const entero = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
-    const jugadorValido = (j) => Boolean(j) && typeof j.nombre === "string" && entero(j.nivel, 1, 3)
+    const jugadorValido = (j) => Boolean(j) && typeof j.nombre === "string" && entero(j.nivel, 1, 4)
       && entero(j.pos, 0, CASILLAS - 1) && entero(j.ayudas, 0, 99)
       && typeof j.esMaquina === "boolean" && Array.isArray(j.fichas) && j.fichas.every((t) => temas.includes(t))
       && j.enFinal === (j.fichas.length >= partida.meta);

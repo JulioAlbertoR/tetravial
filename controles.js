@@ -62,7 +62,7 @@
     cabecera.focus();
   }
 
-  const NIVELES = [["1", "Fácil"], ["2", "Normal"], ["3", "Difícil"]];
+  const NIVELES = [["1", "Fácil"], ["2", "Normal"], ["3", "Difícil"], ["4", "Muy difícil"]];
   const METAS = [["4", "4, corta"], ["7", "7, media"], ["11", "11, larga"]];
 
   raiz.Controles = { boton, selector, grupo, rango, mostrarEn, NIVELES, METAS };

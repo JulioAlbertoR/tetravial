@@ -8,6 +8,10 @@
   const CLAVE_SALA = "tetravial.sala";
   const CLAVE_NOMBRE = "tetravial.nombre";
   const CLAVE_CREADAS = "tetravial.salas"; // [código, fecha] de las salas que he abierto
+  const CLAVE_VOLVER = "tetravial.volver"; // código de la sala en la que se juega otra partida
+  const ESPERA_FINAL_MS = 8000; // para que cada uno vea el final antes de volver a la sala
+  const JUGADAS_DE_COMIENZO = 10;
+  const JUGADAS_ASENTADAS = 15;
   const DIA_MS = 24 * 60 * 60 * 1000;
   const TIEMPOS = [["30", "30 segundos"], ["90", "90 segundos"]];
   const SIN_CONEXION = "No se ha podido conectar. Comprueba tu conexión y vuelve a intentarlo.";
@@ -119,6 +123,7 @@
     return undefined;
   }
 
+  /** @param {{ nombre: string, nivel: number, rango: number } | null} yo null si vuelve a su sitio para otra partida */
   async function entrarEnSala(codigo, yo) {
     if (codigo.length !== LARGO_CODIGO) return `El código tiene ${LARGO_CODIGO} letras o números.`;
     const uid = await Nube.entrar();
@@ -126,9 +131,14 @@
     if (!sala) return "No hay ninguna sala con ese código.";
     if (sala.v !== entorno.version) return "La sala usa otra versión del juego. Recargad la página y cread una sala nueva.";
     const asientos = { ...sala.asientos };
-    if (!Object.values(asientos).some((a) => a.uid === uid)) {
+    const mio = Object.keys(asientos).find((i) => asientos[i].uid === uid);
+    if (mio === undefined) {
+      if (!yo) return "Ya no estás en la sala.";
       if (sala.fase !== "sala") return "Esa partida ya ha empezado.";
       if (!await ocuparSitio(codigo, asientos, { ...yo, uid, maquina: false })) return "La sala está llena.";
+    } else if (sala.fase === "sala") {
+      const actual = Rangos.de(asientos[mio].nombre)?.numero; // puede haber subido en la partida anterior
+      if (actual && actual !== asientos[mio].rango) await Nube.cambiar(codigo, `asientos/${mio}/rango`, actual);
     }
     abrirSala(codigo, uid);
     return undefined;
@@ -141,6 +151,10 @@
     return false;
   }
 
+  /** Las primeras jugadas, que ya no cambian una vez hay unas cuantas más: distinguen una partida de la siguiente. */
+  const primerasDe = (sala) =>
+    JSON.stringify(Array.from({ length: JUGADAS_DE_COMIENZO }, (_, n) => sala.registro?.[n] ?? null));
+
   // --- Sala de espera ---
 
   function abrirSala(codigo, uid) {
@@ -151,9 +165,28 @@
       alRezagarse: (si) => { Tablero.acelerar(si); Sonido.callar(si); },
     });
     let empezada = false;
+    let cerrada = false;
     let avisarAlJuego = () => {};
     let dejarDeMirar = () => {};
     let ausentarse = () => {};
+    let volviendo = false;
+    let comienzo = null;
+    /** Sin conexión se puede perder el paso por la sala y encontrarse ya con otra partida. */
+    const esOtraPartida = (sala) => {
+      if (comienzo) return primerasDe(sala) !== comienzo;
+      if (sala.registro?.[JUGADAS_ASENTADAS] !== undefined) comienzo = primerasDe(sala);
+      return false;
+    };
+    let haTerminado = () => {};
+    const terminada = new Promise((seguir) => { haTerminado = seguir; });
+    /** Empezar de cero la página es la forma segura de dejar atrás la partida anterior, vaya por donde vaya. */
+    const volverALaSala = async () => {
+      if (volviendo) return;
+      volviendo = true;
+      await Promise.race([terminada, new Promise((seguir) => setTimeout(seguir, ESPERA_FINAL_MS))]);
+      try { sessionStorage.setItem(CLAVE_VOLVER, codigo); } catch { /* tendrá que pulsar «Entrar en la sala» */ }
+      location.reload();
+    };
     const salir = (aviso) => {
       dejarDeMirar();
       ausentarse();
@@ -162,6 +195,9 @@
     };
     const alCambiar = (sala) => {
       if (empezada) {
+        if (volviendo) return undefined;
+        if (sala && (sala.fase === "sala" || esOtraPartida(sala))) return volverALaSala();
+        cerrada = !sala;
         mesa.actualizar(sala);
         return avisarAlJuego();
       }
@@ -173,7 +209,15 @@
       const asientos = Object.keys(sala.asientos).sort().map((i) => sala.asientos[i]);
       const jugadores = asientos.map((a) => ({ nombre: a.nombre, esMaquina: a.maquina, nivel: a.nivel }));
       return entorno.alEmpezar(Logica.crearPartida({ jugadores, meta: sala.meta }), {
-        ...mesa, segundos: sala.segundos, rangos: asientos.map((a) => a.rango), terminar: () => recordar(CLAVE_SALA, null),
+        ...mesa, segundos: sala.segundos, rangos: asientos.map((a) => a.rango), terminar: () => { recordar(CLAVE_SALA, null); haTerminado(); },
+        soyAnfitrion: sala.anfitrion === uid,
+        reabrir: () => Nube.reabrir(codigo).then(() => true, (error) => { console.error(error); return false; }),
+        esperaDeSala: () => {
+          const i = asientos.findIndex((a) => a.uid === sala.anfitrion);
+          if (cerrada || i < 0) return "La sala se ha cerrado.";
+          return mesa.conectado(i) ? `Si ${asientos[i].nombre} abre otra partida, entrarás sin hacer nada.`
+            : `${asientos[i].nombre} no tiene conexión. Solo quien creó la sala puede abrir otra partida.`;
+        },
         alCambiar: (avisar) => { avisarAlJuego = avisar; },
       });
     };
@@ -287,10 +331,35 @@
     if (enFoco) (panel.querySelector(`[name="${enFoco}"]:checked`) ?? panel.querySelector(`[name="${enFoco}"]`))?.focus({ preventScroll: true });
   }
 
+  /** @returns {string | null} la sala a la que volvía antes de recargar; solo vale una vez */
+  function vuelveA() {
+    try {
+      const codigo = sessionStorage.getItem(CLAVE_VOLVER);
+      sessionStorage.removeItem(CLAVE_VOLVER);
+      return codigo;
+    } catch {
+      return null;
+    }
+  }
+
+  async function regresar(codigo) {
+    const aviso = crear("p", "", "Volviendo a la sala…");
+    aviso.setAttribute("role", "status");
+    entorno.panel.replaceChildren(crear("h2", "", "Otra partida"), aviso);
+    let problema = SIN_CONEXION;
+    try {
+      problema = await entrarEnSala(codigo, null);
+    } catch (error) {
+      console.error(error);
+    }
+    if (problema) pantallaEntrada({ codigo, aviso: problema });
+  }
+
   /** @param {{ panel: HTMLElement, version: number, alEmpezar: (partida: Partida, mesa: object) => void, codigo?: string }} datos */
   function abrir({ codigo = "", ...datos }) {
     entorno = datos;
-    pantallaEntrada({ codigo: limpiarCodigo(codigo || recordado(CLAVE_SALA)) });
+    const sala = limpiarCodigo(codigo || recordado(CLAVE_SALA));
+    if (sala && vuelveA() === sala) regresar(sala); else pantallaEntrada({ codigo: sala });
   }
 
   raiz.Online = { abrir };

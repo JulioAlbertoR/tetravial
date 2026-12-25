@@ -17,7 +17,7 @@
           ".validate": "newData.val() === auth.uid"
         },
         "fase": {
-          ".write": "auth != null && root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid && data.val() === 'sala' && newData.val() === 'juego'",
+          ".write": "auth != null && root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid && ((data.val() === 'sala' && newData.val() === 'juego') || (data.val() === 'juego' && newData.val() === 'sala' && !newData.parent().child('registro').exists()))",
           ".validate": "newData.val() === 'sala' || newData.val() === 'juego'"
         },
         "meta": {
@@ -39,7 +39,7 @@
               ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
             },
             "nivel": {
-              ".validate": "newData.val() === 1 || newData.val() === 2 || newData.val() === 3"
+              ".validate": "newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 4"
             },
             "maquina": {
               ".validate": "newData.isBoolean()"
@@ -59,6 +59,7 @@
           }
         },
         "registro": {
+          ".write": "auth != null && root.child('salas/' + $codigo).child('anfitrion').val() === auth.uid && !newData.exists() && newData.parent().child('fase').val() === 'sala'",
           "$n": {
             ".write": "auth != null && !data.exists() && newData.exists() && root.child('salas/' + $codigo).child('fase').val() === 'juego' && (root.child('salas/' + $codigo).child('asientos/0/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/1/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/2/uid').val() === auth.uid || root.child('salas/' + $codigo).child('asientos/3/uid').val() === auth.uid)",
             ".validate": "$n.matches(/^(0|[1-9][0-9]{0,3})$/) && newData.isString() && newData.val().length <= 200"

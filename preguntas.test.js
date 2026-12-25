@@ -7,10 +7,10 @@ for (const { id, nombre } of TEMAS) {
   require(`./preguntas/${id}.js`);
   const preguntas = leerPreguntas(globalThis.BANCO[id]);
 
-  test(`${nombre}: 40 preguntas y suficientes de cada dificultad`, () => {
-    assert.equal(preguntas.length, 40);
-    for (const d of [1, 2, 3]) {
-      assert.ok(preguntas.filter((p) => p.dificultad === d).length >= 8, `pocas de dificultad ${d}`);
+  test(`${nombre}: 100 preguntas o más y suficientes de cada dificultad`, () => {
+    assert.ok(preguntas.length >= 100);
+    for (const d of [1, 2, 3, 4]) {
+      assert.ok(preguntas.filter((p) => p.dificultad === d).length >= 20, `pocas de dificultad ${d}`);
     }
   });
 

@@ -457,6 +457,27 @@
     return false;
   }
 
+  /** Al terminar a distancia: quien creó la sala la vuelve a abrir y los demás entran solos. */
+  function otraEnLaSala() {
+    const nota = crear("p", "nota");
+    nota.setAttribute("role", "status");
+    if (mesa.soyAnfitrion) {
+      const abrir = boton("Otra partida en esta sala");
+      abrir.onclick = async () => {
+        abrir.disabled = true;
+        nota.textContent = "Abriendo la sala…";
+        if (await mesa.reabrir()) return;
+        nota.textContent = "No se ha podido abrir la sala. Comprueba tu conexión y vuelve a intentarlo.";
+        abrir.disabled = false;
+      };
+      return [abrir, nota];
+    }
+    const explicar = () => { nota.textContent = mesa.esperaDeSala(); };
+    mesa.alCambiar(() => { pintarConexiones(); explicar(); });
+    explicar();
+    return [nota];
+  }
+
   function celebrar() {
     const ganador = L.actual(partida);
     guardarPartida(null);
@@ -468,10 +489,10 @@
     Sonido.victoria();
     const otra = boton("Jugar otra partida");
     otra.onclick = salir;
-    pintar("Ha superado la final.", resumenDePuntos(), otra);
+    pintar("Ha superado la final.", resumenDePuntos(), ...(mesa ? otraEnLaSala() : [otra]));
     panel.querySelector("h2").textContent = `¡${ganador.nombre} gana la partida!`;
-    panel.lastElementChild.remove();
-    otra.focus();
+    if (!mesa) panel.lastElementChild.remove(); // «Salir al inicio» haría lo mismo
+    panel.querySelector(".turno .boton")?.focus();
   }
 
   /** @param {boolean} esNueva las partidas guardadas ya tienen decidido el turno */
@@ -544,7 +565,8 @@
       "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas y vuelves a tirar.",
       "Al reunir las fichas necesarias vas al centro y en tu próximo turno juegas la final. Gana quien acierte 3 de las 4 preguntas. Si antes te roban una ficha y ya no te llegan, vuelves a tu última casilla.",
       "Para jugar cada uno desde su móvil, pulsa «Jugar online», crea una sala y comparte el enlace. Si alguien se desconecta, la máquina juega por él hasta que vuelva.",
-      "La dificultad se elige para cada jugador, así pueden jugar juntos mayores y pequeños.",
+      "La dificultad se elige para cada jugador, así pueden jugar juntos mayores y pequeños. En «Muy difícil» solo salen preguntas para expertos.",
+      "Al terminar una partida online, quien creó la sala puede abrir otra con la misma gente.",
     ].forEach((regla) => lista.append(crear("li", "", regla)));
     nodo.append(crear("summary", "", "Cómo se juega"), lista);
     return nodo;
@@ -561,8 +583,8 @@
     const { POR_ACIERTO, POR_GANAR } = Rangos;
     const reglas = crear("ul", "nota");
     [
-      `Cada acierto da ${POR_ACIERTO[1]} puntos si la pregunta es fácil, ${POR_ACIERTO[2]} si es normal y ${POR_ACIERTO[3]} si es difícil.`,
-      `Ganar da ${POR_GANAR[4]} puntos en una partida corta, ${POR_GANAR[7]} en una media y ${POR_GANAR[11]} en una larga. Con dificultad normal es la mitad más, y en difícil, el doble.`,
+      `Cada acierto da ${POR_ACIERTO[1]} puntos si la pregunta es fácil, ${POR_ACIERTO[2]} si es normal, ${POR_ACIERTO[3]} si es difícil y ${POR_ACIERTO[4]} si es muy difícil.`,
+      `Ganar da ${POR_GANAR[4]} puntos en una partida corta, ${POR_GANAR[7]} en una media y ${POR_GANAR[11]} en una larga. Con dificultad normal es la mitad más; en difícil, el doble, y en muy difícil, el triple.`,
       "Si juegas contra alguna persona, todo vale el doble que contra máquinas.",
       "Nunca se baja de rango.",
       "Escribe siempre el mismo nombre: los puntos van con él y se guardan en este navegador. Con un perfil los tienes en todos tus dispositivos.",

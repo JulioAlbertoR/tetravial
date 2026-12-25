@@ -95,6 +95,9 @@
     }
   }
 
+  /** La partida ha terminado: vuelve a la sala de espera, con la misma gente y sin las jugadas anteriores. */
+  const reabrir = (codigo) => bd.update(ref(codigo), { fase: "sala", registro: null });
+
   const crear = (codigo, sala) => cambiar(codigo, "", { ...sala, creada: bd.serverTimestamp() });
 
   /** Escribe la decisión n si nadie la ha escrito antes. */
@@ -134,5 +137,5 @@
   }
 
   raiz.Nube = { preparar, entrar, quienHaEntrado, entrarConGoogle, salir, leerPerfil, cambiarPerfil, borrarCuenta,
-    leer, crear, cambiar, apuntar, vigilar, estarPresente };
+    leer, crear, reabrir, cambiar, apuntar, vigilar, estarPresente };
 })(globalThis);

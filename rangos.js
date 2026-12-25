@@ -6,9 +6,9 @@
     ["Rata de biblioteca", 1500], ["Especialista", 2500], ["Cerebrito", 4000], ["Eminencia", 6000],
     ["Enciclopedia andante", 8500], ["Genio", 12000], ["Leyenda", 16000], ["Mente suprema", 20000],
   ].map(([nombre, desde], i) => ({ numero: i + 1, nombre, desde }));
-  const POR_ACIERTO = { 1: 5, 2: 10, 3: 15 }; // según la dificultad de la pregunta
+  const POR_ACIERTO = { 1: 5, 2: 10, 3: 15, 4: 25 }; // según la dificultad de la pregunta
   const POR_GANAR = { 4: 50, 7: 100, 11: 200 }; // según las fichas: partida corta, media o larga
-  const POR_NIVEL = { 1: 1, 2: 1.5, 3: 2 }; // la victoria vale más con preguntas más difíciles
+  const POR_NIVEL = { 1: 1, 2: 1.5, 3: 2, 4: 3 }; // la victoria vale más con preguntas más difíciles
   const CONTRA_PERSONAS = 2; // con algún rival humano, todo vale el doble que contra máquinas
 
   const porRival = (rivales) => (rivales.some((r) => !r.esMaquina) ? CONTRA_PERSONAS : 1);
