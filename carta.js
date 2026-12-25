@@ -169,5 +169,5 @@
     if (dialogo.open) dialogo.close();
   }
 
-  raiz.Carta = { preguntar, elegirTema, cerrar, temaDe };
+  raiz.Carta = { preguntar, elegirTema, cerrar, crearReloj, AVISO_SEGUNDOS, temaDe };
 })(globalThis);

@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { crearMesa, ESPERA_AUSENTE_MS, ESPERA_DORMIDO_MS } = require("./mesa.js");
+const { crearMesa, ESPERA_AUSENTE_MS, ESPERA_DORMIDO_MS, MARGEN_MS } = require("./mesa.js");
 
 /** Una sala en memoria con reloj de mentira: cada pausa adelanta la hora. */
 function montar(presentes, asientos = [{ uid: "ana" }, { uid: "eva" }, { maquina: true }]) {
@@ -52,6 +52,20 @@ test("quien está conectado pero no contesta también acaba perdiendo la decisi�
   const dormida = eva.decidir({ asiento: 1, esMaquina: false, persona: nunca, maquina: nunca });
   assert.deepEqual(await Promise.all([ana.decidir(pide(1, "")), dormida]), ["máquina", "máquina"]);
   assert.ok(s.hora() >= ESPERA_DORMIDO_MS);
+});
+
+test("con límite, quien está conectado y no decide pierde la jugada, aunque su móvil esté dormido", async () => {
+  const s = montar(["ana", "eva"]);
+  const [ana, eva] = [s.sentar("ana"), s.sentar("eva")];
+  const limite = { ms: 30000, valor: [] };
+  const dormida = eva.decidir({ asiento: 1, esMaquina: false, persona: nunca, maquina: nunca, limite });
+  assert.deepEqual(await Promise.all([ana.decidir({ ...pide(1, ""), limite }), dormida]), [[], []]);
+  assert.ok(s.hora() >= 30000 + MARGEN_MS && s.hora() < ESPERA_DORMIDO_MS / 2);
+});
+
+test("con límite, por quien se ha desconectado sigue jugando la máquina", async () => {
+  const s = montar(["ana"]);
+  assert.equal(await s.sentar("ana").decidir({ ...pide(1, ""), limite: { ms: 30000, valor: [] } }), "máquina");
 });
 
 test("si vuelve a tiempo, nadie decide por ella", async () => {

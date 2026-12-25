@@ -13,6 +13,7 @@
   const PAUSA_MS = 1000;
   const PUESTOS = Array.from({ length: L.MAX_JUGADORES }, (_, i) => i);
   const SEGUNDOS = 30;
+  const SEGUNDOS_PARA_TIRAR = 30; // solo a distancia
 
   const panel = document.getElementById("panel");
   const tablero = Tablero.montar(document.getElementById("tablero"), CASILLAS);
@@ -23,6 +24,7 @@
   let puntosGanados = {}; // en esta partida: índice del jugador -> puntos
   let contestadaAqui = false; // la última pregunta
   let participa = false; // si aquí se ha decidido algo: volver a una partida online ya jugada no cuenta
+  let sinTirar = 0; // turnos seguidos perdidos por no tirar
   let ascenso = null; // { nombre, numero } de quien acaba de subir de rango
   /** @type {{ titulo: string, notas: Record<number, string> } | null} lo que muestra el panel durante el sorteo */
   let sorteo = null;
@@ -55,10 +57,10 @@
   const meToca = () => !L.actual(partida).esMaquina && (!mesa || mesa.esMio(partida.turno));
 
   /** Todo lo que no es seguro (azar o elección) pasa por aquí, para que a distancia valga lo mismo para todos. */
-  function decidir(persona, maquina) {
+  function decidir(persona, maquina, limite = null) {
     const { esMaquina } = L.actual(partida);
     const aqui = () => { participa = true; return persona(); };
-    if (mesa) return mesa.decidir({ asiento: partida.turno, esMaquina, persona: aqui, maquina });
+    if (mesa) return mesa.decidir({ asiento: partida.turno, esMaquina, persona: aqui, maquina, limite });
     return esMaquina ? maquina() : aqui();
   }
   const sortear = (azar) => decidir(async () => azar(), async () => azar());
@@ -181,18 +183,26 @@
     });
   }
 
-  /** @returns {Promise<1 | 2>} cuántos dados quiere tirar */
-  function pedirCuantosDados(mensaje) {
-    return new Promise((seguir) => {
+  /** @returns {Promise<0 | 1 | 2>} cuántos dados quiere tirar; 0 si hay límite y se acaba el tiempo */
+  function pedirCuantosDados(mensaje, conLimite) {
+    let reloj = null;
+    const eleccion = new Promise((seguir) => {
       const fila = crear("div", "tiradas");
+      const aviso = crear("p");
+      aviso.setAttribute("role", "status");
+      if (conLimite) {
+        reloj = Carta.crearReloj(SEGUNDOS_PARA_TIRAR,
+          () => { aviso.textContent = `Quedan ${Carta.AVISO_SEGUNDOS} segundos para tirar.`; }, () => seguir(0));
+      }
       [1, 2].forEach((cuantos) => {
         const accion = boton(cuantos === 1 ? "Tirar 1 dado" : "Tirar 2 dados");
         accion.onclick = () => seguir(cuantos);
         fila.append(accion);
       });
-      pintar(mensaje, fila);
+      pintar(mensaje, ...(reloj ? [reloj.barra, aviso] : []), fila);
       fila.firstElementChild.focus({ preventScroll: true });
     });
+    return eleccion.finally(() => reloj?.parar());
   }
 
   // --- Turno ---
@@ -383,13 +393,22 @@
     sorteo = null;
   }
 
+  /** @returns {Promise<{ perdido?: boolean, dobles?: boolean }>} «perdido» si a distancia no ha tirado a tiempo */
   async function tirarYMover(mensaje) {
     const jugador = L.actual(partida);
     const tirar = (cuantos) => Array.from({ length: cuantos }, tirarDado);
     if (!meToca()) pintar(mensaje);
+    // Si nadie ha tirado en toda una ronda no se pierden más turnos: una sala olvidada no acabaría nunca.
+    const conLimite = Boolean(mesa) && sinTirar < partida.jugadores.length;
     const dados = await decidir(
-      async () => tirar(await pedirCuantosDados(mensaje)),
-      async () => { await esperar(PAUSA_MS); return tirar(L.dadosMaquina(jugador)); });
+      async () => tirar(await pedirCuantosDados(mensaje, conLimite)),
+      async () => { await esperar(PAUSA_MS); return tirar(L.dadosMaquina(jugador)); },
+      conLimite ? { ms: SEGUNDOS_PARA_TIRAR * 1000, valor: [] } : null);
+    if (conLimite && Array.isArray(dados) && !dados.length) {
+      sinTirar++;
+      return { perdido: true };
+    }
+    sinTirar = 0;
     comprobar([1, 2].includes(dados.length) && dados.every(esDado));
     pintar(dados.length === 1 ? "El dado está rodando…" : "Los dados están rodando…");
     partida = L.sumarTirada(partida);
@@ -408,13 +427,14 @@
     if (!meToca()) await esperar(PAUSA_MS);
     await tablero.moverPeon(partida.turno, L.recorrido(jugador.pos, destino));
     partida = L.cambiar(partida, { pos: destino.casilla });
-    return L.sonDobles(dados);
+    return { dobles: L.sonDobles(dados) };
   }
 
   async function turnoNormal() {
     let mensaje = "Elige si tiras uno o dos dados.";
     for (;;) {
-      const dobles = await tirarYMover(mensaje);
+      const { perdido, dobles } = await tirarYMover(mensaje);
+      if (perdido) return avisar(`Han pasado ${SEGUNDOS_PARA_TIRAR} segundos sin tirar: pierde el turno.`);
       const resultado = await resolverCasilla();
       const sigue = L.sigueTirando(partida, { acierto: resultado.acierto, dobles });
       guardarPartida(sigue ? partida : L.pasarTurno(partida)); // salir y volver no deshace la tirada
@@ -577,6 +597,7 @@
       "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas y vuelves a tirar.",
       "Al reunir las fichas necesarias vas al centro y en tu próximo turno juegas la final. Gana quien acierte 3 de las 4 preguntas. Si antes te roban una ficha y ya no te llegan, vuelves a tu última casilla.",
       "Para jugar cada uno desde su móvil, pulsa «Jugar online», crea una sala y comparte el enlace. Si alguien se desconecta, la máquina juega por él hasta que vuelva.",
+      `En las partidas online hay ${SEGUNDOS_PARA_TIRAR} segundos para tirar los dados. Si se acaban, pierdes el turno.`,
       "La dificultad se elige para cada jugador, así pueden jugar juntos mayores y pequeños. En «Muy difícil» solo salen preguntas para expertos.",
       "Las máquinas tienen cuatro niveles. Empanado falla mucho y mueve sin pensar; Espabilado acierta algo más de la mitad; Humano acierta tres de cada cuatro, y Demente casi nunca falla y, si puede, le roba a quien ya está en el centro.",
       "Al terminar una partida online, quien creó la sala puede abrir otra con la misma gente.",
