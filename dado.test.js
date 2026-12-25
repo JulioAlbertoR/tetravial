@@ -12,3 +12,22 @@ test("cada valor deja su cara mirando hacia arriba, gire lo que gire en el table
     }
   }
 });
+
+test("los contornos de las 26 piezas miran hacia fuera, para saber cuáles se ven", () => {
+  const { PIEZAS } = globalThis.Dado;
+  assert.equal(PIEZAS.length, 26);
+  for (const { normal, vertices: [a, b, c] } of PIEZAS) {
+    const [u, v] = [b, c].map((p) => p.map((n, i) => n - a[i]));
+    const fuera = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    assert.ok(fuera.reduce((t, n, i) => t + n * normal[i], 0) > 0);
+    assert.ok(a.reduce((t, n, i) => t + n * normal[i], 0) > 0);
+  }
+});
+
+test("un recorrido empieza y acaba en sus extremos y pasa por los puntos intermedios", () => {
+  const { interpolar } = globalThis.Dado;
+  const recorrido = [{ en: 0, valores: [0, 10], paso: "cae" }, { en: 0.4, valores: [4, 2] }, { en: 1, valores: [8, 0] }];
+  assert.deepEqual(interpolar(recorrido, 0), [0, 10]);
+  assert.deepEqual(interpolar(recorrido, 0.4), [4, 2]);
+  assert.deepEqual(interpolar(recorrido, 1), [8, 0]);
+});

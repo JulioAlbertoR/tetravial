@@ -22,22 +22,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Mesa y tablero */
 .mesa { position: fixed; inset: 0; overflow: hidden; perspective: calc(var(--lado) * 2.6); perspective-origin: calc((100vw - var(--panel)) / 2) 45%; }
-.tablero {
+:is(.suelo, .tablero, .piezas) {
   position: absolute; left: calc((100vw - var(--panel)) / 2); top: 47%; width: var(--lado); height: var(--lado);
   margin: calc(var(--lado) / -2) 0 0 calc(var(--lado) / -2);
-  transform-style: preserve-3d; transform: rotateX(var(--giro)); transition: transform .6s;
-  --grosor: calc(var(--u) * .62); --redondo: calc(var(--u) * .42);
+  transform: rotateX(var(--giro)); transition: transform .6s, box-shadow .6s; --caida: tan(var(--giro)); --grosor: calc(var(--u) * .62);
+}
+.piezas { pointer-events: none; }
+:is(.piezas, .sobre) { transform-style: preserve-3d; }
+.suelo { transform: rotateX(var(--giro)) translateZ(calc(var(--grosor) * -1.03)); }
+.tablero {
+  --redondo: calc(var(--u) * .42);
   background: linear-gradient(160deg, #343b85, #1f2456 55%, #191d48); border-radius: var(--redondo);
 }
 .mantel {
-  position: absolute; left: -250%; right: -250%; top: -130%; bottom: -80%; transform: translateZ(calc(var(--grosor) * -1.03));
+  position: absolute; left: -250%; right: -250%; top: -130%; bottom: -80%;
   background-color: var(--mantel); --c: calc(var(--u) * 1.1);
   background-image: repeating-linear-gradient(var(--cuadro) 0 var(--c), transparent 0 calc(var(--c) * 2)), repeating-linear-gradient(90deg, var(--cuadro) 0 var(--c), transparent 0 calc(var(--c) * 2));
 }
-.sombra-tablero { position: absolute; inset: 0; border-radius: var(--redondo); transform: translateZ(calc(var(--grosor) * -1.01)); box-shadow: 0 0 calc(var(--u) * .25) calc(var(--u) * .12) rgba(16, 22, 60, .55), calc(var(--u) * .25) calc(var(--u) * .55) calc(var(--u) * 1.3) calc(var(--u) * .15) rgba(20, 30, 80, .5); }
-.lamina { position: absolute; inset: calc(var(--u) * var(--saliente) * -1); border-radius: calc(var(--redondo) + var(--u) * var(--saliente)); transform: translateZ(calc(var(--grosor) * var(--hondo) * -1)); background: color-mix(in srgb, #0c0f2c calc(var(--hondo) * 100%), #4a53ab); }
+:is(.casillas, .sobre) { position: absolute; inset: calc(var(--u) * .35); }
 .casillas {
-  position: absolute; inset: calc(var(--u) * .35); transform-style: preserve-3d;
   display: grid; grid-template: 1.5fr repeat(11, 1fr) 1.5fr / 1.5fr repeat(11, 1fr) 1.5fr;
 }
 .casilla {
@@ -77,21 +80,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes respirar { to { transform: rotateX(calc(var(--giro) * -1)) translateY(calc(var(--u) * -.14)); } }
 
 /* Dados */
-.dado { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; visibility: hidden; pointer-events: none; }
-.sombra-dado { --d: calc(var(--u) * 1.15); position: absolute; left: calc(50% - var(--d) / 2); top: calc(50% - var(--d) / 2); width: var(--d); height: var(--d); border-radius: 22%; visibility: hidden; pointer-events: none; background: rgba(4, 6, 28, .5); box-shadow: 0 0 calc(var(--u) * .16) calc(var(--u) * .06) rgba(4, 6, 28, .5); }
-:is(.dado, .sombra-dado).visible { visibility: visible; }
-.cubo { --d: calc(var(--u) * 1.12); --bisel: 13%; position: absolute; width: var(--d); height: var(--d); left: calc(var(--d) / -2); top: calc(var(--d) / -2); transform-style: preserve-3d; }
-.cara { position: absolute; inset: calc(var(--bisel) - .5px); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; padding: 4%; background: var(--luz, #fff); }
-:is(.arista, .pico) { position: absolute; background: var(--luz, #fff); }
-:is(.cara, .arista, .pico) { backface-visibility: hidden; } /* el dado es macizo: por dentro no se ve */
-.pico { clip-path: polygon(50% 0, 0 100%, 100% 100%); }
-.cara i { width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #0b0d28 30%, #333a86); }
-.cara-1 { transform: translateZ(calc(var(--d) / 2)); }
-.cara-2 { transform: rotateY(90deg) translateZ(calc(var(--d) / 2)); }
-.cara-3 { transform: rotateX(90deg) translateZ(calc(var(--d) / 2)); }
-.cara-4 { transform: rotateX(-90deg) translateZ(calc(var(--d) / 2)); }
-.cara-5 { transform: rotateY(-90deg) translateZ(calc(var(--d) / 2)); }
-.cara-6 { transform: rotateX(180deg) translateZ(calc(var(--d) / 2)); }
+.dados { position: absolute; top: 0; pointer-events: none; }
 
 /* Celebración */
 .cartel { position: absolute; left: 50%; top: 78%; width: 0; height: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--u) * 1.3)); pointer-events: none; }

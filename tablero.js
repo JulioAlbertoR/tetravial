@@ -20,7 +20,9 @@
     V: ["101", "101", "101", "010", "010"], I: ["1", "1", "1", "1", "1"], L: ["100", "100", "100", "100", "111"],
   };
   const LETRAS_MINIMAS = 5; // con nombres más cortos la letra ya no crece
-  const LAMINAS = 9; // el grosor del tablero se hace apilando láminas: así las esquinas también son redondas
+  const CORTES = 12;
+  const GROSOR = 0.62; // en casillas, igual que --grosor en estilo.css
+  const ENCOGE = 0.15; // lo que se ve más pequeña la base por estar más lejos
 
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
   const RITMO_NORMAL = new URLSearchParams(location.search).has("rapido") ? 0.03 : 1; // ?rapido: para probar partidas
@@ -97,16 +99,55 @@
     return { x: centroEje(col) + dx, y: centroEje(fila) + dy };
   }
 
-  /** Las primeras láminas sobresalen cada vez un poco más y redondean el borde de arriba. */
-  function crearGrosor() {
-    return Array.from({ length: LAMINAS }, (_, i) => {
-      const lamina = crear("div", "lamina");
-      const hondo = (i + 1) / LAMINAS;
+  /**
+   * El canto del tablero, con sombras: visto en perspectiva, cada corte de más abajo es el mismo tablero
+   * un poco más pequeño y más cerca. Así es una sola imagen, que va fluida aunque no haya tarjeta gráfica.
+   * Los primeros cortes sobresalen cada vez un poco más y redondean el borde de arriba.
+   */
+  function grosor() {
+    const medida = (n) => `calc(var(--u) * ${n.toFixed(3)})`;
+    const baja = (n) => `calc(var(--caida) * var(--u) * ${n.toFixed(3)})`;
+    const cortes = Array.from({ length: CORTES }, (_, i) => {
+      const hondo = (i + 1) / CORTES;
       const saliente = 0.09 * Math.sqrt(1 - (1 - Math.min(1, hondo * 2.5)) ** 2);
-      lamina.style.setProperty("--hondo", hondo.toFixed(3));
-      lamina.style.setProperty("--saliente", saliente.toFixed(3));
-      return lamina;
+      const color = `color-mix(in srgb, #0c0f2c ${Math.round(hondo * 100)}%, #4a53ab)`;
+      return `0 ${baja(hondo * GROSOR)} 0 ${medida(saliente - hondo * ENCOGE)} ${color}`;
     });
+    const enLaMesa = [
+      `0 ${baja(GROSOR)} ${medida(0.25)} ${medida(0.12 - ENCOGE)} rgba(16, 22, 60, .55)`,
+      `${medida(0.25)} calc(${baja(GROSOR)} + ${medida(0.55)}) ${medida(1.3)} ${medida(0.15 - ENCOGE)} rgba(20, 30, 80, .5)`,
+    ];
+    return [...cortes, ...enLaMesa].join();
+  }
+
+  /** Un espacio 3D encima del tablero. Cada cosa va en el suyo: juntas, el navegador las recorta entre sí en cada fotograma. */
+  function espacio(...contenido) {
+    const piezas = crear("div", "piezas");
+    const sobre = crear("div", "sobre");
+    sobre.append(...contenido);
+    piezas.append(sobre);
+    return { piezas, sobre };
+  }
+
+  /** Por dónde pasa un dado al rodar, en casillas desde el centro del tablero, y qué cara enseña al final. */
+  function recorridoDado(valor, indice) {
+    const [gx, gy] = Dado.GIRO_CARA[valor];
+    const lado = indice === 0 ? -1 : 1;
+    const x = lado * (1.2 + Math.random() * 0.8);
+    const y = 0.3 + Math.random() * 0.8;
+    const giro = Math.random() * 70 - 35;
+    const reposo = Dado.LADO / 2; // medio dado: apoyado en el tablero
+    return {
+      sitio: [ // x, y, altura y giro
+        { en: 0, valores: [x + lado, 7, 5, giro - 300], paso: "cae" },
+        { en: BOTES[0], valores: [x + lado * 0.8, 3.4, reposo + 0.2, giro - 170], paso: "sube" },
+        { en: 0.56, valores: [x + lado * 0.5, 1.8, 2, giro - 90], paso: "cae" },
+        { en: BOTES[1], valores: [x + lado * 0.2, y + 0.4, reposo + 0.1, giro - 30], paso: "sube" },
+        { en: 0.87, valores: [x + lado * 0.1, y + 0.2, 0.9, giro - 10], paso: "cae" },
+        { en: 1, valores: [x, y, reposo, giro] },
+      ],
+      cara: [{ en: 0, valores: [gx + 900, gy - 720 * lado], paso: "frena" }, { en: 0.9, valores: [gx, gy] }],
+    };
   }
 
   /** @param {HTMLElement} tableroEl @param {ReturnType<typeof Logica.crearTablero>} casillas */
@@ -135,9 +176,11 @@
     rotuloLejano.classList.add("lejano");
     centro.append(rotuloLejano, meta, rotulo("TETRAVIAL"));
     capa.append(centro);
-    const dados = [Dado.crear(), Dado.crear()];
-    capa.append(...dados.flatMap((d) => [d.sombra, d.dado]));
-    tableroEl.append(...crearGrosor(), capa);
+    tableroEl.style.boxShadow = grosor();
+    tableroEl.append(capa);
+    const fichas = espacio();
+    const dados = Dado.crearLienzo(tableroEl);
+    tableroEl.after(fichas.piezas, dados.lienzo);
 
     let peones = [];
 
@@ -155,7 +198,7 @@
         const figura = crear("div", "figura");
         figura.append(peon(COLORES_JUGADOR[i]));
         ficha.append(crear("div", "sombra"), figura);
-        capa.append(ficha);
+        fichas.sobre.append(ficha);
         return ficha;
       });
       jugadores.forEach((j, i) => colocar(i, j.enFinal ? "centro" : j.pos));
@@ -178,52 +221,7 @@
     async function tirarDados(valores) {
       const quieto = sinMovimiento.matches;
       raiz.Sonido.dados(valores.length, quieto ? [0] : BOTES.map((parte) => (parte * TIRADA_MS * ritmo) / 1000));
-      dados.forEach(({ dado, cubo, sombra, iluminar }, i) => {
-        [dado, sombra].forEach((nodo) => nodo.classList.toggle("visible", i < valores.length));
-        if (i >= valores.length) return;
-        const [gx, gy] = Dado.GIRO_CARA[valores[i]];
-        const lado = i === 0 ? -1 : 1;
-        const x = lado * (1.2 + Math.random() * 0.8);
-        const y = 0.3 + Math.random() * 0.8;
-        const giro = Math.random() * 70 - 35;
-        const en = (dx, dy, alto, z) =>
-          `translate3d(calc(var(--u) * ${dx}), calc(var(--u) * ${dy}), calc(var(--u) * ${alto})) rotateZ(${z}deg)`;
-        // La sombra sigue al dado por el tablero, y cuanto más alto está, más grande y tenue es.
-        const debajo = (dx, dy, alto, z) => ({
-          transform: `translate3d(calc(var(--u) * ${dx - alto * 0.12}), calc(var(--u) * ${dy - alto * 0.06}), 1px) rotateZ(${z}deg) scale(${1 + alto * 0.12})`,
-          opacity: 1 / (1 + alto * 0.7),
-        });
-        const reposo = 0.56; // medio dado: apoyado en el tablero
-        const final = en(x, y, reposo, giro);
-        const caraFinal = `rotateX(${gx}deg) rotateY(${gy}deg)`;
-        dado.style.transform = final;
-        Object.assign(sombra.style, debajo(x, y, 0, giro));
-        iluminar(valores[i], giro);
-        cubo.style.transform = caraFinal;
-        if (quieto) return;
-        const tiempo = { duration: TIRADA_MS * ritmo, easing: "linear" };
-        dado.animate([
-          { transform: en(x + lado, 7, 5, giro - 300), easing: "ease-in" },
-          { transform: en(x + lado * 0.8, 3.4, reposo + 0.2, giro - 170), offset: BOTES[0], easing: "ease-out" },
-          { transform: en(x + lado * 0.5, 1.8, 2, giro - 90), offset: 0.56, easing: "ease-in" },
-          { transform: en(x + lado * 0.2, y + 0.4, reposo + 0.1, giro - 30), offset: BOTES[1], easing: "ease-out" },
-          { transform: en(x + lado * 0.1, y + 0.2, 0.9, giro - 10), offset: 0.87, easing: "ease-in" },
-          { transform: final },
-        ], tiempo);
-        sombra.animate([
-          { ...debajo(x + lado, 7, 4.4, giro - 300), easing: "ease-in" },
-          { ...debajo(x + lado * 0.8, 3.4, 0.2, giro - 170), offset: BOTES[0], easing: "ease-out" },
-          { ...debajo(x + lado * 0.5, 1.8, 1.4, giro - 90), offset: 0.56, easing: "ease-in" },
-          { ...debajo(x + lado * 0.2, y + 0.4, 0.1, giro - 30), offset: BOTES[1], easing: "ease-out" },
-          { ...debajo(x + lado * 0.1, y + 0.2, 0.3, giro - 10), offset: 0.87, easing: "ease-in" },
-          debajo(x, y, 0, giro),
-        ], tiempo);
-        cubo.animate([
-          { transform: `rotateX(${gx + 900}deg) rotateY(${gy - 720 * lado}deg)`, easing: "cubic-bezier(.2,.6,.4,1)" },
-          { transform: caraFinal, offset: 0.9 },
-          { transform: caraFinal },
-        ], tiempo);
-      });
+      dados.tirar(valores.map(recorridoDado), quieto ? 0 : TIRADA_MS * ritmo);
       await esperar(quieto ? 200 : TIRADA_MS + 150);
     }
 
@@ -254,7 +252,8 @@
       placa.style.setProperty("--letras", Math.max(LETRAS_MINIMAS, [...nombre].length));
       placa.append(peon(COLORES_JUGADOR[indice]), crear("b", "", nombre), crear("span", "", "¡gana!"));
       cartel.append(placa);
-      capa.append(cartel);
+      const delante = espacio(cartel).piezas;
+      tableroEl.parentElement.append(delante);
       raiz.Confeti.lanzar(capa.querySelector(".centro").getBoundingClientRect());
     }
 

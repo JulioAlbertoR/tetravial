@@ -1,73 +1,77 @@
-// Un dado con las aristas y las esquinas rebajadas, y la luz que recibe cada cara al quedar quieto.
+// Los dados: con las aristas y las esquinas rebajadas, dibujados en un lienzo con la misma perspectiva que el tablero.
+// En un lienzo y no con piezas en 3D porque sin tarjeta gráfica el navegador no puede con tantas.
 (function (raiz) {
   const PUNTOS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
   // Giro (x, y) que deja cada cara mirando hacia arriba en el tablero.
   const GIRO_CARA = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [180, 0] };
   // Hacia dónde mira cada cara: x a la derecha, y hacia el jugador, z hacia arriba.
   const NORMAL_CARA = { 1: [0, 0, 1], 2: [1, 0, 0], 3: [0, -1, 0], 4: [0, 1, 0], 5: [-1, 0, 0], 6: [0, 0, -1] };
-  const BISEL = 0.13; // cuánto se rebaja cada arista, en partes del lado (igual que --bisel en estilo.css)
-  const SOLAPE = 0.012; // para que no se vean rendijas entre las piezas
+  const LADO = 1.12; // en casillas, como todas las medidas del tablero
+  const BISEL = 0.13; // cuánto se rebaja cada arista, en partes del lado
+  const PLANO = 0.5 - BISEL; // hasta dónde llega la parte lisa de cada cara
+  const SEPARACION = 0.227; // entre los puntos de una cara
+  const RADIO_PUNTO = 0.088;
+  const LADOS_PUNTO = 16;
   const LUZ = [-0.45, 0.25, 0.86];
-  const SOMBRA = -0.46;
+  const LUZ_MINIMA = -0.46; // la mesa siempre refleja algo de luz hacia abajo
+  const CAPAS_SOMBRA = 4; // una dentro de otra, para que el borde quede suave
+  const DENSIDAD_MAXIMA = 2;
+  const UNIDADES_LADO = 14.7; // casillas que mide el tablero con el borde, igual que --u en estilo.css
+  const MARGEN = 1.24; // el lienzo es algo más ancho que el tablero
+  const GIRO_VISTA_MS = 700; // lo que tarda en cambiar de vista, con un poco de margen
   const SIGNOS = [-1, 1];
 
-  const suma = (a, b) => a.map((n, i) => n + b[i]);
-  const por = (a, k) => a.map((n) => n * k);
   const escalar = (a, b) => a.reduce((total, n, i) => total + n * b[i], 0);
-  const unitario = (a) => por(a, 1 / Math.hypot(...a));
+  const unitario = (a) => a.map((n) => n / Math.hypot(...a));
   const cruz = ([a, b, c], [d, e, f]) => [b * f - c * e, c * d - a * f, a * e - b * d];
+  const mezclar = (a, b, t) => a + (b - a) * t;
 
-  function pieza(clase, { ancho, alto, centro, u, v, normal }) {
-    const nodo = document.createElement("div");
-    const lado = (n) => `calc(var(--d) * ${n.toFixed(4)})`;
-    nodo.className = clase;
-    Object.assign(nodo.style, { width: lado(ancho), height: lado(alto), left: lado(0.5 - ancho / 2), top: lado(0.5 - alto / 2) });
-    const ejes = [u, v, normal].map((eje) => [...eje.map((n) => n.toFixed(5)), 0].join());
-    nodo.style.transform = `translate3d(${centro.map(lado).join()}) matrix3d(${ejes.join()},0,0,0,1)`;
-    return { nodo, normal };
-  }
+  /** Un punto del dado: a qué altura está en cada eje, dado en cualquier orden. */
+  const enEjes = (...pares) => pares.reduce((punto, [eje, n]) => punto.map((v, i) => (i === eje % 3 ? n : v)), [0, 0, 0]);
 
-  /** Las doce aristas: una tira inclinada entre cada dos caras. */
-  function aristas() {
-    return [0, 1, 2].flatMap((eje) => SIGNOS.flatMap((a) => SIGNOS.map((b) => {
-      const u = [0, 0, 0];
-      const normal = [0, 0, 0];
-      u[eje] = 1;
-      normal[(eje + 1) % 3] = a;
-      normal[(eje + 2) % 3] = b;
-      const n = unitario(normal);
-      return pieza("arista", {
-        ancho: 1 - 2 * BISEL + SOLAPE, alto: BISEL * Math.SQRT2 + SOLAPE,
-        centro: por(normal, 0.5 - BISEL / 2), u, v: cruz(n, u), normal: n,
+  function crearCara(valor) {
+    const normal = NORMAL_CARA[valor];
+    const u = Math.abs(normal[0]) ? [0, 1, 0] : [1, 0, 0];
+    const v = cruz(normal, u);
+    const en = (a, b) => normal.map((n, i) => n * 0.5 + u[i] * a + v[i] * b);
+    const circulo = (hueco, radio) => {
+      const [x, y] = [(((hueco - 1) % 3) - 1) * SEPARACION, (Math.ceil(hueco / 3) - 2) * SEPARACION];
+      return Array.from({ length: LADOS_PUNTO }, (_, i) => {
+        const angulo = (i / LADOS_PUNTO) * 2 * Math.PI;
+        return en(x + Math.cos(angulo) * radio, y + Math.sin(angulo) * radio);
       });
-    })));
+    };
+    return {
+      normal, vertices: [en(-PLANO, -PLANO), en(PLANO, -PLANO), en(PLANO, PLANO), en(-PLANO, PLANO)],
+      puntos: PUNTOS[valor].flatMap((hueco) => [
+        { color: "#333a86", vertices: circulo(hueco, RADIO_PUNTO) }, { color: "#0f1230", vertices: circulo(hueco, RADIO_PUNTO * 0.84) },
+      ]),
+    };
   }
 
-  /** Las ocho esquinas: un triángulo entre cada tres aristas. */
-  function esquinas() {
-    const ancho = BISEL * Math.SQRT2 + SOLAPE * 2;
-    const alto = ancho * Math.sqrt(3) / 2;
-    return SIGNOS.flatMap((x) => SIGNOS.flatMap((y) => SIGNOS.map((z) => {
-      const centro = por([x, y, z], 0.5 - 2 * BISEL / 3);
-      const punta = [x * 0.5, y * (0.5 - BISEL), z * (0.5 - BISEL)];
-      const normal = unitario([x, y, z]);
-      const v = unitario(suma(centro, por(punta, -1)));
-      return pieza("pico", { ancho, alto, centro: suma(centro, por(v, -alto / 6)), u: cruz(v, normal), v, normal });
-    })));
+  /** Una tira inclinada entre cada dos caras y un triángulo entre cada tres. */
+  function crearBiseles() {
+    const aristas = [0, 1, 2].flatMap((eje) => SIGNOS.flatMap((a) => SIGNOS.map((b) => ({
+      normal: unitario(enEjes([eje + 1, a], [eje + 2, b])), puntos: [],
+      vertices: [[0.5, PLANO, -PLANO], [0.5, PLANO, PLANO], [PLANO, 0.5, PLANO], [PLANO, 0.5, -PLANO]]
+        .map(([p, q, r]) => enEjes([eje + 1, a * p], [eje + 2, b * q], [eje, r])),
+    }))));
+    const esquinas = SIGNOS.flatMap((x) => SIGNOS.flatMap((y) => SIGNOS.map((z) => ({
+      normal: unitario([x, y, z]), puntos: [],
+      vertices: [0, 1, 2].map((eje) => [x, y, z].map((signo, i) => signo * (i === eje ? 0.5 : PLANO))),
+    }))));
+    return [...aristas, ...esquinas];
   }
 
-  function caras() {
-    return Object.entries(PUNTOS).map(([cara, huecos]) => {
-      const nodo = document.createElement("div");
-      nodo.className = `cara cara-${cara}`;
-      huecos.forEach((hueco) => {
-        const punto = document.createElement("i");
-        punto.style.gridArea = `${Math.ceil(hueco / 3)} / ${((hueco - 1) % 3) + 1}`;
-        nodo.append(punto);
-      });
-      return { nodo, normal: NORMAL_CARA[cara] };
-    });
+  /** Deja los vértices en el sentido de las agujas del reloj, mirando la pieza desde fuera. */
+  function orientar(pieza) {
+    const [a, b, c] = pieza.vertices;
+    const resta = (p, q) => p.map((n, i) => n - q[i]);
+    const alDerecho = escalar(cruz(resta(b, a), resta(c, a)), pieza.normal) > 0;
+    return alDerecho ? pieza : { ...pieza, vertices: [...pieza.vertices].reverse() };
   }
+
+  const PIEZAS = [...Object.keys(PUNTOS).map(crearCara), ...crearBiseles()].map(orientar);
 
   /** Lo que hace rotateZ(giro) rotateX(gx) rotateY(gy) con una dirección. */
   function girar([x, y, z], [gx, gy], giro) {
@@ -77,24 +81,146 @@
     return [x1 * Math.cos(c) - y2 * Math.sin(c), x1 * Math.sin(c) + y2 * Math.cos(c), z2];
   }
 
-  function crear() {
-    const dado = document.createElement("div");
-    const cubo = document.createElement("div");
-    const sombra = document.createElement("div");
-    dado.className = "dado";
-    cubo.className = "cubo";
-    sombra.className = "sombra-dado";
-    const piezas = [...caras(), ...aristas(), ...esquinas()];
-    cubo.append(...piezas.map((p) => p.nodo));
-    dado.append(cubo);
-    /** @param {number} valor cara que queda arriba @param {number} giro grados sobre el tablero */
-    const iluminar = (valor, giro) => piezas.forEach(({ nodo, normal }) => {
-      const recibe = escalar(girar(normal, GIRO_CARA[valor], giro), LUZ);
-      const luz = recibe < SOMBRA ? -recibe : recibe; // lo de abajo solo se ve en el aire: ahí también le da la luz
-      nodo.style.setProperty("--luz", `hsl(228 32% ${(100 - (1 - luz) * 17).toFixed(1)}%)`);
-    });
-    return { dado, cubo, sombra, iluminar };
+  const ENTRADAS = {
+    lineal: (t) => t, cae: (t) => t * t, sube: (t) => 1 - (1 - t) ** 2, frena: (t) => 1 - (1 - t) ** 2.4,
+  };
+
+  /** Valores de un recorrido en el momento t (de 0 a 1). @param {{ en: number, valores: number[], paso?: string }[]} recorrido */
+  function interpolar(recorrido, t) {
+    const i = recorrido.findLastIndex((punto) => punto.en <= t);
+    const [desde, hasta] = [recorrido[i], recorrido[i + 1]];
+    if (!hasta) return desde.valores;
+    const parte = ENTRADAS[desde.paso ?? "lineal"]((t - desde.en) / (hasta.en - desde.en));
+    return desde.valores.map((n, j) => mezclar(n, hasta.valores[j], parte));
   }
 
-  raiz.Dado = { crear, girar, GIRO_CARA, NORMAL_CARA };
+  function trazar(ctx, puntos, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    puntos.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /** La sombra sigue al dado por el tablero, y cuanto más alto está, más grande y tenue es. */
+  function pintarSombra(ctx, proyectar, { x, y, alto, giro }) {
+    const sube = Math.max(0, alto - LADO / 2);
+    ctx.globalAlpha = 0.2 / (1 + sube * 0.7);
+    for (let capa = 0; capa < CAPAS_SOMBRA; capa++) {
+      const medio = (LADO / 2) * (1 + sube * 0.12) + 0.16 - capa * 0.07;
+      const corte = medio * 0.7;
+      const contorno = [[-corte, -medio], [corte, -medio], [medio, -corte], [medio, corte], [corte, medio], [-corte, medio], [-medio, corte], [-medio, -corte]];
+      trazar(ctx, contorno.map(([a, b]) => {
+        const [px, py] = girar([a, b, 0], [0, 0], giro);
+        return proyectar([x - sube * 0.12 + px, y - sube * 0.06 + py, 0]);
+      }), "#04061c");
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function pintarDado(ctx, proyectar, { x, y, alto, giro, caraX, caraY }) {
+    const colocar = (punto) => {
+      const [a, b, c] = girar(punto, [caraX, caraY], giro);
+      return proyectar([x + a * LADO, y + b * LADO, alto + c * LADO]);
+    };
+    PIEZAS.forEach(({ normal, vertices, puntos }) => {
+      const contorno = vertices.map(colocar);
+      const mira = girar(normal, [caraX, caraY], giro);
+      if (!deFrente(contorno)) return;
+      const luz = Math.max(LUZ_MINIMA, escalar(mira, LUZ));
+      const color = `hsl(228 32% ${(100 - (1 - luz) * 17).toFixed(1)}%)`;
+      trazar(ctx, contorno, color);
+      ctx.strokeStyle = color; // tapa la rendija con la pieza de al lado
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+      puntos.forEach((punto) => trazar(ctx, punto.vertices.map(colocar), punto.color));
+    });
+  }
+
+  /** Los contornos van en el sentido de las agujas del reloj vistos desde fuera: al revés, es que está de espaldas. */
+  function deFrente([a, b, c]) {
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
+  }
+
+  /** De casillas (desde el centro del tablero, z hacia arriba) a píxeles del lienzo, tal como está el tablero ahora mismo. */
+  function crearProyeccion(mesa, tablero, izquierda) {
+    const estilo = getComputedStyle(mesa);
+    const distancia = parseFloat(estilo.perspective);
+    const [ox, oy] = estilo.perspectiveOrigin.split(" ").map(parseFloat);
+    const matriz = new DOMMatrix(getComputedStyle(tablero).transform);
+    const unidad = tablero.offsetWidth / UNIDADES_LADO;
+    const [cx, cy] = [tablero.offsetLeft + tablero.offsetWidth / 2, tablero.offsetTop + tablero.offsetHeight / 2];
+    return ([x, y, z]) => {
+      const p = matriz.transformPoint(new DOMPoint(x * unidad, y * unidad, z * unidad));
+      const escala = distancia / (distancia - p.z);
+      return [ox + (cx + p.x - ox) * escala - izquierda, oy + (cy + p.y - oy) * escala];
+    };
+  }
+
+  /** El lienzo de los dados, encima del tablero. */
+  function crearLienzo(tablero) {
+    const mesa = tablero.parentElement;
+    const lienzo = document.createElement("canvas");
+    const ctx = lienzo.getContext("2d");
+    let posturas = [];
+    let ultima = 0; // solo sigue moviéndose la última tirada
+    lienzo.className = "dados";
+    lienzo.setAttribute("aria-hidden", "true");
+
+    function pintar() {
+      const densidad = Math.min(devicePixelRatio || 1, DENSIDAD_MAXIMA);
+      const ancho = Math.round(tablero.offsetWidth * MARGEN);
+      const alto = mesa.clientHeight;
+      const izquierda = Math.round(tablero.offsetLeft + tablero.offsetWidth / 2 - ancho / 2);
+      if (lienzo.width !== Math.round(ancho * densidad) || lienzo.height !== Math.round(alto * densidad)) {
+        lienzo.width = Math.round(ancho * densidad);
+        lienzo.height = Math.round(alto * densidad);
+      }
+      Object.assign(lienzo.style, { left: `${izquierda}px`, width: `${ancho}px`, height: `${alto}px` });
+      ctx.setTransform(densidad, 0, 0, densidad, 0, 0);
+      ctx.clearRect(0, 0, ancho, alto);
+      if (!posturas.length) return;
+      const proyectar = crearProyeccion(mesa, tablero, izquierda);
+      posturas.forEach((postura) => pintarSombra(ctx, proyectar, postura));
+      [...posturas].sort((a, b) => a.y - b.y).forEach((postura) => pintarDado(ctx, proyectar, postura));
+    }
+
+    /** Llama a cadaVez con el avance, de 0 a 1, hasta acabar o hasta que empiece otra animación. */
+    function animar(duracion, cadaVez) {
+      const esta = ++ultima;
+      const inicio = performance.now();
+      const fotograma = () => {
+        if (esta !== ultima) return;
+        const t = duracion > 0 ? Math.min(1, (performance.now() - inicio) / duracion) : 1;
+        cadaVez(t);
+        pintar();
+        if (t < 1) requestAnimationFrame(fotograma);
+      };
+      fotograma();
+    }
+
+    /** @param {{ sitio: object[], cara: object[] }[]} tiros recorridos de cada dado */
+    function tirar(tiros, duracion) {
+      animar(duracion, (t) => {
+        posturas = tiros.map(({ sitio, cara }) => {
+          const [x, y, alto, giro] = interpolar(sitio, t);
+          const [caraX, caraY] = interpolar(cara, t);
+          return { x, y, alto, giro, caraX, caraY };
+        });
+      });
+    }
+
+    new ResizeObserver(pintar).observe(tablero);
+    new ResizeObserver(pintar).observe(mesa);
+    // Al cambiar de vista el tablero gira poco a poco, y los dados con él.
+    tablero.addEventListener("transitionrun", ({ target, propertyName }) => {
+      if (target !== tablero || propertyName !== "transform" || !posturas.length) return;
+      const hasta = performance.now() + GIRO_VISTA_MS;
+      const seguir = () => { pintar(); if (performance.now() < hasta) requestAnimationFrame(seguir); };
+      seguir();
+    });
+    return { lienzo, tirar };
+  }
+
+  raiz.Dado = { crearLienzo, girar, interpolar, PIEZAS, LADO, GIRO_CARA, NORMAL_CARA };
 })(globalThis);
