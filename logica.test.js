@@ -154,9 +154,37 @@ test("la máquina va a por las fichas que le faltan", () => {
   assert.equal(tablero[casilla].tema, tablero[5].tema);
 });
 
+const maquina = (nivel, datos = {}) => ({ esMaquina: true, nivel, pos: 0, fichas: [], ...datos });
+
 test("la máquina acierta más cuanto mayor es su nivel", () => {
-  const probar = (nivel) => L.aciertaMaquina(nivel, 2, () => 0.7);
-  assert.deepEqual([probar(1), probar(3)], [false, true]);
+  const aciertos = (azar) => [1, 2, 3, 4].map((nivel) => L.aciertaMaquina(maquina(nivel), () => azar));
+  assert.deepEqual(aciertos(0.3), [true, true, true, true]);
+  assert.deepEqual(aciertos(0.5), [false, true, true, true]);
+  assert.deepEqual(aciertos(0.7), [false, false, true, true]);
+  assert.deepEqual(aciertos(0.9), [false, false, false, true]);
+});
+
+test("por una persona ausente se juega a nivel medio, sea cual sea su dificultad", () => {
+  const ausente = (nivel, azar) => L.aciertaMaquina({ esMaquina: false, nivel }, () => azar);
+  assert.deepEqual([1, 4].map((n) => [ausente(n, 0.5), ausente(n, 0.6)]), [[true, false], [true, false]]);
+});
+
+test("la máquina más floja mueve sin pensar y las demás buscan ficha", () => {
+  const tablero = L.crearTablero(ids);
+  const opciones = L.destinos(0, [4]);
+  const fichas = ids.filter((t) => t !== tablero[4].tema);
+  const elegida = (nivel) => L.destinoMaquina(tablero, maquina(nivel, { fichas }), opciones, () => 0.99);
+  assert.deepEqual([1, 2, 3, 4].map((n) => elegida(n).casilla), [opciones[1].casilla, 4, 4, 4]);
+});
+
+test("solo la mejor máquina tira siempre dos dados", () => {
+  assert.deepEqual([1, 2, 3, 4].map((n) => L.dadosMaquina(maquina(n), () => 0)), [1, 1, 1, 2]);
+});
+
+test("las dos mejores máquinas roban a quien está en el centro", () => {
+  const opciones = [{ tema: "cine", enFinal: false }, { tema: "musica", enFinal: true }];
+  assert.deepEqual([1, 2, 3, 4].map((n) => L.temaMaquina(maquina(n), opciones, () => 0).tema), ["cine", "cine", "musica", "musica"]);
+  assert.equal(L.temaMaquina(maquina(4), [opciones[0]], () => 0).tema, "cine", "si no hay nadie, a cualquiera");
 });
 
 test("rechaza partidas guardadas estropeadas", () => {

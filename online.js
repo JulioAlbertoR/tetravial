@@ -1,7 +1,7 @@
 // Pantallas para jugar a distancia: entrar con un código, esperar en la sala y empezar.
 (function (raiz) {
   const { crear, peon, COLORES_JUGADOR } = Tablero;
-  const { boton, selector, grupo, rango, NIVELES, METAS } = Controles;
+  const { boton, selector, grupo, rango, NIVELES, nivelesDe, nombreNivel, METAS } = Controles;
   const LETRAS = "BCDFGHJKLMNPQRSTVWXYZ23456789"; // sin vocales, para que no salgan palabras
   const LARGO_CODIGO = 5;
   const PUESTOS = 4;
@@ -255,11 +255,11 @@
     if (detalles) nombre.append(crear("small", "", detalles));
     fila.append(peon(color), nombre);
     if (asiento.uid === uid || (asiento.maquina && soyAnfitrion)) {
-      const nivel = selector(`nivel${i}`, `Dificultad de ${asiento.nombre}`, NIVELES, String(asiento.nivel));
+      const nivel = selector(`nivel${i}`, `${asiento.maquina ? "Nivel" : "Dificultad"} de ${asiento.nombre}`, nivelesDe(asiento.maquina), String(asiento.nivel));
       nivel.onchange = () => cambiar(codigo, `asientos/${i}/nivel`, Number(nivel.value));
       fila.append(nivel);
     } else {
-      fila.append(crear("span", "cuenta", NIVELES.find(([n]) => Number(n) === asiento.nivel)[1]));
+      fila.append(crear("span", "cuenta", nombreNivel(asiento.maquina, asiento.nivel)));
     }
     if (Rangos.esRango(asiento.rango)) fila.append(rango(asiento.rango));
     if (soyAnfitrion && asiento.uid !== uid) {

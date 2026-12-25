@@ -8,7 +8,8 @@
   const ACIERTOS_FINAL = 3;
   const DESFASE_POR_LADO = 3; // para que los lados no repitan el mismo orden de temas
   const DIFICULTADES_POR_NIVEL = { 1: [1], 2: [2, 3], 3: [3, 4], 4: [4] };
-  const ACIERTO_MAQUINA = { 1: 0.5, 2: 0.66, 3: 0.82, 4: 0.95 };
+  const MAQUINA = { EMPANADO: 1, ESPABILADO: 2, HUMANO: 3, DEMENTE: 4 };
+  const ACIERTO_MAQUINA = { 1: 0.35, 2: 0.55, 3: 0.75, 4: 0.95 };
 
   /** @typedef {{ tipo: "tema", tema: string } | { tipo: "comodin" | "robo" | "ayuda" | "doble" }} Casilla */
   /** @typedef {{ casilla: number, pasos: number, sentido: 1 | -1 }} Destino */
@@ -138,8 +139,12 @@
       .sort((a, b) => a.orden - b.orden).map(({ valor }) => valor);
   }
 
-  /** La máquina prefiere un tema que le falta; luego, una esquina; si no, lo que haya. */
+  /** Una máquina juega a su nivel; por una persona que se ha ido se juega a nivel medio. */
+  const nivelMaquina = (jugador) => (jugador.esMaquina ? jugador.nivel : MAQUINA.ESPABILADO);
+
+  /** La máquina prefiere una esquina que dé ficha; luego, un tema que le falta. La más floja mueve sin pensar. */
   function destinoMaquina(tablero, jugador, opciones, azar = Math.random) {
+    if (nivelMaquina(jugador) === MAQUINA.EMPANADO) return alAzar(opciones, azar);
     const valor = ({ casilla }) => {
       const { tipo, tema } = tablero[casilla];
       if (tipo === "doble") return 4;
@@ -151,8 +156,16 @@
     return alAzar(opciones.filter((o) => valor(o) === mejor), azar);
   }
 
-  function aciertaMaquina(nivel, dificultad, azar = Math.random) {
-    return azar() < ACIERTO_MAQUINA[nivel] - (dificultad - 2) * 0.1;
+  const aciertaMaquina = (jugador, azar = Math.random) => azar() < ACIERTO_MAQUINA[nivelMaquina(jugador)];
+
+  /** Con dos dados puede sacar dobles y repetir: la mejor los tira siempre. */
+  const dadosMaquina = (jugador, azar = Math.random) =>
+    (nivelMaquina(jugador) === MAQUINA.DEMENTE ? 2 : alAzar([1, 2], azar));
+
+  /** Al robar, las dos mejores van a por quien ya espera en el centro. */
+  function temaMaquina(jugador, opciones, azar = Math.random) {
+    const enCentro = opciones.filter((o) => o.enFinal);
+    return alAzar(nivelMaquina(jugador) >= MAQUINA.HUMANO && enCentro.length ? enCentro : opciones, azar);
   }
 
   /** Comprueba una partida leída del navegador antes de fiarse de ella. */
@@ -171,7 +184,7 @@
   const api = {
     PREGUNTAS_FINAL, ACIERTOS_FINAL, MAX_TIRADAS, alAzar, crearTablero, destinos, sonDobles, recorrido, crearPartida, masAltos,
     actual, cambiar, sumarTirada, pasarTurno, faltan, robables, anotar, sigueTirando, superaFinal,
-    leerPreguntas, elegirPregunta, barajar, destinoMaquina, aciertaMaquina, partidaValida,
+    leerPreguntas, elegirPregunta, barajar, destinoMaquina, aciertaMaquina, dadosMaquina, temaMaquina, partidaValida,
   };
   raiz.Logica = api;
   if (typeof module !== "undefined") module.exports = api;

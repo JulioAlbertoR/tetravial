@@ -3,7 +3,7 @@
   const L = Logica;
   const { crear, icono, peon, rotulo, esperar, ESQUINAS, COLORES_JUGADOR } = Tablero;
   const { temaDe } = Carta;
-  const { boton, selector, grupo, rango, NIVELES, METAS } = Controles;
+  const { boton, selector, grupo, rango, nivelesDe, nombreNivel, METAS } = Controles;
   const VERSION = Number(new URL(document.currentScript.src).searchParams.get("v"));
   const IDS = TEMAS.map((t) => t.id);
   const PREGUNTAS = Object.fromEntries(IDS.map((id) => [id, L.leerPreguntas(BANCO[id])]));
@@ -145,7 +145,8 @@
       fichero.append(hueco);
     });
     const numero = rangoDe(indice);
-    fila.append(peon(COLORES_JUGADOR[indice]), crear("b", "", jugador.nombre), cuenta, ...(numero ? [rango(numero)] : []), fichero);
+    fila.append(peon(COLORES_JUGADOR[indice]), crear("b", "", jugador.nombre), cuenta, ...(numero ? [rango(numero)] : []),
+      ...(jugador.esMaquina ? [crear("small", "rango", nombreNivel(true, jugador.nivel))] : []), fichero);
     return fila;
   }
 
@@ -237,7 +238,7 @@
   async function elegirTema(titulo, opciones) {
     if (mesa && !meToca()) pintar("Está eligiendo el tema de su pregunta.");
     const i = await decidir(
-      async () => opciones.indexOf(await Carta.elegirTema({ titulo, opciones })), async () => puestoAlAzar(opciones));
+      async () => opciones.indexOf(await Carta.elegirTema({ titulo, opciones })), async () => opciones.indexOf(L.temaMaquina(L.actual(partida), opciones)));
     comprobar(opciones[i]);
     return opciones[i];
   }
@@ -258,7 +259,7 @@
     const respuestas = orden.map((n) => todas[n]);
     const responderMaquina = async () => {
       await esperar(PIENSA_MS);
-      const acierta = L.aciertaMaquina(jugador.nivel, pregunta.dificultad);
+      const acierta = L.aciertaMaquina(jugador);
       return { r: respuestas.indexOf(acierta ? pregunta.correcta : L.alAzar(pregunta.malas)), ayuda: false };
     };
     let mia = null; // lo que se ha contestado aquí: ni la máquina ni el repaso de una partida online dan puntos
@@ -289,7 +290,7 @@
       const elegida = await elegirTema("¿Qué ficha quieres robar?",
         botin.map((b) => {
           const { nombre, enFinal } = partida.jugadores[b.victima];
-          return { ...b, detalle: enFinal ? `${nombre}, que está en el centro` : nombre };
+          return { ...b, enFinal, detalle: enFinal ? `${nombre}, que está en el centro` : nombre };
         }));
       return { tipo: "robo", ...elegida, nota: `Robo a ${partida.jugadores[elegida.victima].nombre}` };
     }
@@ -388,7 +389,7 @@
     if (!meToca()) pintar(mensaje);
     const dados = await decidir(
       async () => tirar(await pedirCuantosDados(mensaje)),
-      async () => { await esperar(PAUSA_MS); return tirar(L.alAzar([1, 2])); });
+      async () => { await esperar(PAUSA_MS); return tirar(L.dadosMaquina(jugador)); });
     comprobar([1, 2].includes(dados.length) && dados.every(esDado));
     pintar(dados.length === 1 ? "El dado está rodando…" : "Los dados están rodando…");
     partida = L.sumarTirada(partida);
@@ -536,10 +537,20 @@
     nombre.setAttribute("aria-label", `Nombre del jugador ${i + 1}`);
     const tipo = selector(`tipo${i}`, `Quién juega en el puesto ${i + 1}`,
       [["persona", "Persona"], ["maquina", "Máquina"], ["nadie", "Nadie"]], ["persona", "maquina"][i] ?? "nadie");
-    const nivel = selector(`nivel${i}`, `Dificultad del jugador ${i + 1}`, NIVELES, "2");
+    const nivel = crear("div", "nivel");
+    const elegidos = { persona: "2", maquina: "2" }; // cada tipo recuerda el suyo
+    const ponerNiveles = () => {
+      const esMaquina = tipo.value === "maquina";
+      const clase = esMaquina ? "maquina" : "persona";
+      const lista = selector(`nivel${i}`, `${esMaquina ? "Nivel de la máquina" : "Dificultad del jugador"} ${i + 1}`,
+        nivelesDe(esMaquina), elegidos[clase]);
+      lista.onchange = () => { elegidos[clase] = lista.value; };
+      nivel.replaceChildren(lista);
+    };
     const ajustar = () => {
+      ponerNiveles();
       nombre.placeholder = `${tipo.value === "maquina" ? "Máquina" : "Jugador"} ${i + 1}`;
-      nombre.disabled = nivel.disabled = tipo.value === "nadie";
+      nombre.disabled = nivel.firstChild.disabled = tipo.value === "nadie";
       fila.classList.toggle("vacio", tipo.value === "nadie");
     };
     const suRango = crear("div", "su-rango");
@@ -567,6 +578,7 @@
       "Al reunir las fichas necesarias vas al centro y en tu próximo turno juegas la final. Gana quien acierte 3 de las 4 preguntas. Si antes te roban una ficha y ya no te llegan, vuelves a tu última casilla.",
       "Para jugar cada uno desde su móvil, pulsa «Jugar online», crea una sala y comparte el enlace. Si alguien se desconecta, la máquina juega por él hasta que vuelva.",
       "La dificultad se elige para cada jugador, así pueden jugar juntos mayores y pequeños. En «Muy difícil» solo salen preguntas para expertos.",
+      "Las máquinas tienen cuatro niveles. Empanado falla mucho y mueve sin pensar; Espabilado acierta algo más de la mitad; Humano acierta tres de cada cuatro, y Demente casi nunca falla y, si puede, le roba a quien ya está en el centro.",
       "Al terminar una partida online, quien creó la sala puede abrir otra con la misma gente.",
     ].forEach((regla) => lista.append(crear("li", "", regla)));
     nodo.append(crear("summary", "", "Cómo se juega"), lista);

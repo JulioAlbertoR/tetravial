@@ -63,7 +63,10 @@
   }
 
   const NIVELES = [["1", "Fácil"], ["2", "Normal"], ["3", "Difícil"], ["4", "Muy difícil"]];
+  const NIVELES_MAQUINA = [["1", "Empanado"], ["2", "Espabilado"], ["3", "Humano"], ["4", "Demente"]];
+  const nivelesDe = (esMaquina) => (esMaquina ? NIVELES_MAQUINA : NIVELES);
+  const nombreNivel = (esMaquina, nivel) => nivelesDe(esMaquina)[nivel - 1][1];
   const METAS = [["4", "4, corta"], ["7", "7, media"], ["11", "11, larga"]];
 
-  raiz.Controles = { boton, selector, grupo, rango, mostrarEn, NIVELES, METAS };
+  raiz.Controles = { boton, selector, grupo, rango, mostrarEn, NIVELES, nivelesDe, nombreNivel, METAS };
 })(globalThis);
