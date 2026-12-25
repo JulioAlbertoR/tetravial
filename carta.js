@@ -2,7 +2,7 @@
 (function (raiz) {
   const { crear, icono, esperar } = Tablero;
   const AVISO_SEGUNDOS = 10;
-  const LEE_MS = 4500;
+  const LEE_MS = 3000;
   const LEE_ONLINE_MS = 6000; // a distancia no se puede tener esperando a los demás
   const temaDe = (id) => TEMAS.find((t) => t.id === id);
   const dialogo = document.getElementById("carta");

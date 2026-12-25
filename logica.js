@@ -9,8 +9,8 @@
   const ACIERTOS_FINAL = 3;
   const DESFASE_POR_LADO = 3; // para que los lados no repitan el mismo orden de temas
   const DIFICULTADES_POR_NIVEL = { 1: [1], 2: [2, 3], 3: [3, 4], 4: [4] };
-  const LECTURA_MS = 2500;
-  const LECTURA_POR_LETRA_MS = 60; // unas 16 letras por segundo, sin prisa
+  const LECTURA_MS = 3500;
+  const LECTURA_POR_LETRA_MS = 17; // unos 5 s en una pregunta normal y 7 en las más largas
   const MAQUINA = { EMPANADO: 1, ESPABILADO: 2, HUMANO: 3, DEMENTE: 4 };
   const ACIERTO_MAQUINA = { 1: 0.35, 2: 0.55, 3: 0.75, 4: 0.95 };
   const ACIERTO_EN_FINAL = { ...ACIERTO_MAQUINA, 4: 0.8575 }; // así la mejor supera la final 9 de cada 10 veces

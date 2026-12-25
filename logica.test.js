@@ -185,7 +185,7 @@ test("la mejor máquina falla algo más en la final y las demás igual", () => {
 
 test("la máquina tarda más cuanto más hay que leer", () => {
   const corta = { texto: "a".repeat(20), correcta: "b".repeat(5), malas: ["c", "d", "e"].map((l) => l.repeat(5)) };
-  assert.equal(L.tiempoDeLectura(corta), 2500 + 40 * 60);
+  assert.equal(L.tiempoDeLectura(corta), 3500 + 40 * 17);
   assert.ok(L.tiempoDeLectura({ ...corta, texto: "a".repeat(120) }) > L.tiempoDeLectura(corta));
 });
 
