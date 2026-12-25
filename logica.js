@@ -12,6 +12,7 @@
   const LECTURA_POR_LETRA_MS = 60; // unas 16 letras por segundo, sin prisa
   const MAQUINA = { EMPANADO: 1, ESPABILADO: 2, HUMANO: 3, DEMENTE: 4 };
   const ACIERTO_MAQUINA = { 1: 0.35, 2: 0.55, 3: 0.75, 4: 0.95 };
+  const ACIERTO_EN_FINAL = { ...ACIERTO_MAQUINA, 4: 0.8575 }; // así la mejor supera la final 9 de cada 10 veces
 
   /** @typedef {{ tipo: "tema", tema: string } | { tipo: "comodin" | "robo" | "ayuda" | "doble" }} Casilla */
   /** @typedef {{ casilla: number, pasos: number, sentido: 1 | -1 }} Destino */
@@ -158,7 +159,8 @@
     return alAzar(opciones.filter((o) => valor(o) === mejor), azar);
   }
 
-  const aciertaMaquina = (jugador, azar = Math.random) => azar() < ACIERTO_MAQUINA[nivelMaquina(jugador)];
+  const aciertaMaquina = (jugador, azar = Math.random) =>
+    azar() < (jugador.enFinal ? ACIERTO_EN_FINAL : ACIERTO_MAQUINA)[nivelMaquina(jugador)];
 
   /** Lo que tarda en contestar la máquina: lo justo para que los demás lean la pregunta y las respuestas. */
   const tiempoDeLectura = ({ texto, correcta, malas }) =>
