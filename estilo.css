@@ -52,9 +52,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .esquina span { font-weight: 800; font-size: calc(var(--u) * .27); line-height: 1.2; }
 .icono { display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .eligiendo .casilla:not(.destino) { opacity: .38; }
-.destino { cursor: pointer; box-shadow: var(--loseta), 0 0 0 calc(var(--u) * .1) #fff; animation: latir 1.1s ease-in-out infinite alternate; }
-.destino:is(:hover, .senalada) { box-shadow: var(--loseta), 0 0 0 calc(var(--u) * .2) #fff; animation: none; }
-@keyframes latir { to { box-shadow: var(--loseta), 0 0 0 calc(var(--u) * .03) #fff; } }
+/* Lo que no para de moverse solo cambia opacity o transform: animar sombras o márgenes repinta el tablero entero en cada fotograma. */
+.destino { position: relative; cursor: pointer; box-shadow: var(--loseta), 0 0 0 calc(var(--u) * .03) #fff; }
+.destino::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 calc(var(--u) * .1) #fff; animation: latir 1.1s ease-in-out infinite alternate; }
+.destino:is(:hover, .senalada)::after { box-shadow: 0 0 0 calc(var(--u) * .2) #fff; animation: none; }
+@keyframes latir { to { opacity: .1; } }
 
 .centro {
   grid-area: 2 / 2 / 13 / 13; margin: calc(var(--u) * .1); display: grid; align-content: space-between; justify-items: center; padding: calc(var(--u) * 1) 0;
@@ -72,7 +74,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .figura { position: absolute; bottom: 0; left: calc(var(--u) * -.38); width: calc(var(--u) * .76); transform-origin: bottom; transform: rotateX(calc(var(--giro) * -1)); transition: transform .6s; }
 .peon-svg { display: block; width: 100%; }
 .activo .figura { animation: respirar .7s ease-in-out infinite alternate; }
-@keyframes respirar { to { margin-bottom: calc(var(--u) * .14); } }
+@keyframes respirar { to { transform: rotateX(calc(var(--giro) * -1)) translateY(calc(var(--u) * -.14)); } }
 
 /* Dados */
 .dado { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; visibility: hidden; pointer-events: none; }
@@ -81,6 +83,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cubo { --d: calc(var(--u) * 1.12); --bisel: 13%; position: absolute; width: var(--d); height: var(--d); left: calc(var(--d) / -2); top: calc(var(--d) / -2); transform-style: preserve-3d; }
 .cara { position: absolute; inset: calc(var(--bisel) - .5px); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); place-items: center; padding: 4%; background: var(--luz, #fff); }
 :is(.arista, .pico) { position: absolute; background: var(--luz, #fff); }
+:is(.cara, .arista, .pico) { backface-visibility: hidden; } /* el dado es macizo: por dentro no se ve */
 .pico { clip-path: polygon(50% 0, 0 100%, 100% 100%); }
 .cara i { width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #0b0d28 30%, #333a86); }
 .cara-1 { transform: translateZ(calc(var(--d) / 2)); }
