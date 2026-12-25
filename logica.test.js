@@ -177,6 +177,12 @@ test("la máquina más floja mueve sin pensar y las demás buscan ficha", () => 
   assert.deepEqual([1, 2, 3, 4].map((n) => elegida(n).casilla), [opciones[1].casilla, 4, 4, 4]);
 });
 
+test("la máquina tarda más cuanto más hay que leer", () => {
+  const corta = { texto: "a".repeat(20), correcta: "b".repeat(5), malas: ["c", "d", "e"].map((l) => l.repeat(5)) };
+  assert.equal(L.tiempoDeLectura(corta), 2500 + 40 * 60);
+  assert.ok(L.tiempoDeLectura({ ...corta, texto: "a".repeat(120) }) > L.tiempoDeLectura(corta));
+});
+
 test("solo la mejor máquina tira siempre dos dados", () => {
   assert.deepEqual([1, 2, 3, 4].map((n) => L.dadosMaquina(maquina(n), () => 0)), [1, 1, 1, 2]);
 });

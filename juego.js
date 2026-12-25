@@ -11,7 +11,6 @@
   const CLAVE_PARTIDA = "tetravial.partida";
   const CLAVE_USADAS = "tetravial.usadas";
   const PAUSA_MS = 1000;
-  const PIENSA_MS = 1900;
   const SEGUNDOS = 30;
 
   const panel = document.getElementById("panel");
@@ -258,7 +257,7 @@
     const todas = [pregunta.correcta, ...pregunta.malas];
     const respuestas = orden.map((n) => todas[n]);
     const responderMaquina = async () => {
-      await esperar(PIENSA_MS);
+      await esperar(L.tiempoDeLectura(pregunta));
       const acierta = L.aciertaMaquina(jugador);
       return { r: respuestas.indexOf(acierta ? pregunta.correcta : L.alAzar(pregunta.malas)), ayuda: false };
     };

@@ -8,6 +8,8 @@
   const ACIERTOS_FINAL = 3;
   const DESFASE_POR_LADO = 3; // para que los lados no repitan el mismo orden de temas
   const DIFICULTADES_POR_NIVEL = { 1: [1], 2: [2, 3], 3: [3, 4], 4: [4] };
+  const LECTURA_MS = 2500;
+  const LECTURA_POR_LETRA_MS = 60; // unas 16 letras por segundo, sin prisa
   const MAQUINA = { EMPANADO: 1, ESPABILADO: 2, HUMANO: 3, DEMENTE: 4 };
   const ACIERTO_MAQUINA = { 1: 0.35, 2: 0.55, 3: 0.75, 4: 0.95 };
 
@@ -158,6 +160,10 @@
 
   const aciertaMaquina = (jugador, azar = Math.random) => azar() < ACIERTO_MAQUINA[nivelMaquina(jugador)];
 
+  /** Lo que tarda en contestar la máquina: lo justo para que los demás lean la pregunta y las respuestas. */
+  const tiempoDeLectura = ({ texto, correcta, malas }) =>
+    LECTURA_MS + [texto, correcta, ...malas].join("").length * LECTURA_POR_LETRA_MS;
+
   /** Con dos dados puede sacar dobles y repetir: la mejor los tira siempre. */
   const dadosMaquina = (jugador, azar = Math.random) =>
     (nivelMaquina(jugador) === MAQUINA.DEMENTE ? 2 : alAzar([1, 2], azar));
@@ -184,7 +190,7 @@
   const api = {
     PREGUNTAS_FINAL, ACIERTOS_FINAL, MAX_TIRADAS, alAzar, crearTablero, destinos, sonDobles, recorrido, crearPartida, masAltos,
     actual, cambiar, sumarTirada, pasarTurno, faltan, robables, anotar, sigueTirando, superaFinal,
-    leerPreguntas, elegirPregunta, barajar, destinoMaquina, aciertaMaquina, dadosMaquina, temaMaquina, partidaValida,
+    leerPreguntas, elegirPregunta, barajar, destinoMaquina, aciertaMaquina, dadosMaquina, temaMaquina, tiempoDeLectura, partidaValida,
   };
   raiz.Logica = api;
   if (typeof module !== "undefined") module.exports = api;
