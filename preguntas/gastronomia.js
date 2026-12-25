@@ -39,4 +39,64 @@
 3|¿Qué pan indio se cuece en un horno tandoor?|El naan|La pita|La injera|La focaccia
 3|¿De qué región francesa es la bullabesa?|De Provenza|De Bretaña|De Alsacia|De Normandía
 3|¿Qué embutido mallorquín lleva pimentón y se unta en pan?|La sobrasada|La butifarra|El fuet|La chistorra
+1|¿Qué fruta es alargada, amarilla y se pela con la mano?|El plátano|El limón|La piña|El mango
+1|¿Con qué grano se hacen las palomitas?|Con maíz|Con arroz|Con trigo|Con avena
+1|¿De qué país son típicos los tacos?|De México|De Perú|De Argentina|De Cuba
+1|¿Qué se moja tradicionalmente en chocolate caliente en España?|Churros|Croquetas|Aceitunas|Empanadillas
+1|¿De qué fruto se saca el aceite de oliva?|De la aceituna|De la almendra|Del girasol|Del aguacate
+1|¿Con qué se hace la masa básica del pan?|Harina, agua, levadura y sal|Leche, azúcar y huevo|Arroz, vinagre y azúcar|Patata, aceite y huevo
+1|¿Qué hortaliza hace llorar al cortarla?|La cebolla|La zanahoria|La lechuga|El pepino
+1|¿De qué país es la pasta a la carbonara?|De Italia|De Francia|De España|De Grecia
+2|¿De qué país es típica la musaca con berenjena, carne y bechamel?|De Grecia|De Portugal|De Marruecos|De Hungría
+2|¿De qué región es típico el cuscús?|Del Magreb|De Escandinavia|De los Alpes|Del Caribe
+2|¿Qué lleva el salmorejo, además de tomate, ajo, aceite y sal?|Pan|Arroz|Patata|Queso
+2|¿De qué comunidad es típica la fabada?|De Asturias|De Andalucía|De Murcia|De Extremadura
+2|¿Qué queso lleva la pizza margarita?|Mozzarella|Cheddar|Gorgonzola|Emmental
+2|¿Qué bebida alcohólica lleva el mojito?|Ron|Ginebra|Vodka|Tequila
+2|¿De qué planta se obtiene el tequila?|Del agave|De la caña de azúcar|Del maíz|De la cebada
+2|¿Qué es el wasabi?|Una pasta verde picante|Un pescado crudo|Un alga seca|Un vinagre de arroz
+2|¿Qué plato de Gandía se hace con fideos y marisco?|La fideuá|El arroz a banda|Las migas|El suquet
+2|¿Qué ciudad da nombre al cocido que se sirve en tres vuelcos?|Madrid|Sevilla|Valencia|Bilbao
+2|¿Qué queso español se hace con leche de oveja en La Mancha?|El manchego|El de tetilla|El Mahón|El Cabrales
+2|¿De qué país es típico el «goulash»?|De Hungría|De Portugal|De Suecia|De Irlanda
+2|¿Qué cereal se maltea para hacer la mayoría de las cervezas?|La cebada|El arroz|La avena|El maíz
+2|¿Qué postre francés es una crema con azúcar quemado por encima?|La crème brûlée|El éclair|El macaron|El profiterol
+3|¿Qué tres ingredientes básicos lleva la bechamel?|Mantequilla, harina y leche|Huevo, aceite y limón|Tomate, cebolla y vino|Nata, queso y vino
+3|¿Qué reacción química dora la carne y le da sabor?|La de Maillard|La fermentación|La ósmosis|La emulsión
+3|¿De qué animal es la leche de la mozzarella tradicional de Campania?|De búfala|De cabra|De oveja|De yegua
+3|¿Qué queso azul francés se hace con leche de oveja y madura en cuevas?|El roquefort|El brie|El camembert|El comté
+3|¿Qué aguardiente de uva es típico de Perú y Chile?|El pisco|La cachaza|El mezcal|El ron
+3|¿Qué destilado lleva la caipiriña?|Cachaza|Ron|Pisco|Vodka
+3|¿Qué uva tinta es la más plantada en La Rioja?|La tempranillo|La mencía|La monastrell|La bobal
+3|¿Qué uva blanca es la típica de Rías Baixas?|La albariño|La verdejo|La airén|La palomino
+3|¿Qué es la quinoa?|Una semilla andina|Un pescado|Un queso|Un tubérculo
+3|¿Qué pasta de soja fermentada se usa en una sopa japonesa muy común?|El miso|El tofu|El wasabi|El mirin
+3|¿Qué hortaliza da su color rojo al «borsch»?|La remolacha|El tomate|El pimiento|El rábano
+3|¿Qué especia se obtiene de una orquídea?|La vainilla|La canela|La nuez moscada|El cardamomo
+3|¿De qué parte del árbol se obtiene la canela?|De la corteza|De la raíz|De la flor|De la semilla
+3|¿Qué hace que la masa del pan suba al fermentar?|El gas que produce la levadura|El agua que se evapora|La grasa del aceite|El almidón al enfriarse
+4|¿Cuál de estas es una de las salsas madre de la cocina francesa?|La velouté|El alioli|El chimichurri|El romesco
+4|¿Qué salsa se obtiene al añadir queso a la bechamel?|La mornay|La soubise|La nantua|La aurora
+4|¿Qué hierba aromática caracteriza a la salsa bearnesa?|El estragón|El romero|El tomillo|El cilantro
+4|¿Qué es cortar una verdura en «brunoise»?|En dados muy pequeños|En tiras finas|En rodajas|En gajos
+4|¿Cómo se llama la mezcla francesa de cebolla, zanahoria y apio picados?|Mirepoix|Roux|Bouquet garni|Chiffonade
+4|¿Qué es una «duxelles»?|Un picado de champiñones salteado|Un caldo de pescado|Una masa de hojaldre|Una reducción de vino
+4|¿Qué alga se usa para hacer el caldo dashi?|Kombu|Nori|Wakame|Hijiki
+4|¿Qué pescado seco en virutas lleva el dashi?|Bonito|Bacalao|Salmón|Anguila
+4|¿Qué hongo se usa en Japón para fermentar soja y arroz?|El koji|El shiitake|El enoki|El maitake
+4|¿De qué país es típica la «injera», un pan plano y esponjoso?|De Etiopía|De la India|De Marruecos|De México
+4|¿Con qué cereal se hace tradicionalmente la «injera»?|Con teff|Con mijo|Con centeno|Con arroz
+4|¿De qué país es el «jachapuri», un pan relleno de queso?|De Georgia|De Polonia|De Serbia|De Finlandia
+4|¿Quién escribió «Fisiología del gusto»?|Jean Anthelme Brillat-Savarin|Auguste Escoffier|Marie-Antoine Carême|Paul Bocuse
+4|¿Qué escala mide el picante de los chiles?|La Scoville|La Brix|La Baumé|La Mohs
+4|¿Qué miden los grados Brix?|El azúcar disuelto|El picante|La acidez|La grasa
+4|¿Qué jerez se cría bajo velo de flor?|El fino|El oloroso|El Pedro Ximénez|El moscatel
+4|¿Qué denominación española es «calificada», igual que Rioja?|Priorat|Ribera del Duero|Rueda|Penedès
+4|¿De qué comarca leonesa es típico el botillo?|De El Bierzo|De la Maragatería|De Tierra de Campos|De Laciana
+4|¿Qué ingrediente dulce es característico del mole poblano?|El chocolate|El coco|El caramelo|La vainilla
+4|¿Qué liga la salsa del bacalao al pilpil?|La gelatina del propio pescado|La harina|La yema de huevo|La nata
+4|¿Qué corte de ternera se usa en el «ossobuco»?|El jarrete|El solomillo|La carrillera|La falda
+4|¿Qué queso suizo se funde y se rasca sobre patatas?|El raclette|El sbrinz|El Emmental|El tête de moine
+4|¿Qué vino fortificado se elabora en el valle portugués del Duero?|El oporto|El madeira|El marsala|El vinho verde
+4|¿Qué cocinera logró tres estrellas Michelin con el restaurante Sant Pau?|Carme Ruscalleda|Elena Arzak|Susi Díaz|Begoña Rodrigo
 `;

@@ -39,4 +39,64 @@
 3|¿Qué gran lago navegable está a más de 3800 metros de altitud?|El Titicaca|El Victoria|El Maracaibo|El Ladoga
 3|¿Qué país comparte la isla de La Española con la República Dominicana?|Haití|Cuba|Jamaica|Puerto Rico
 3|¿Qué río es el más largo que discurre entero por España?|El Ebro|El Guadalquivir|El Tajo|El Duero
+1|¿Cuál es la capital de Italia?|Roma|Milán|Nápoles|Florencia
+1|¿Cuál es la capital de Alemania?|Berlín|Múnich|Hamburgo|Fráncfort
+1|¿Qué océano hay entre Europa y América?|El Atlántico|El Pacífico|El Índico|El Ártico
+1|¿En qué continente está Brasil?|América|África|Asia|Oceanía
+1|¿Qué río pasa por Londres?|El Támesis|El Sena|El Rin|El Danubio
+1|¿De qué país es capital Tokio?|Japón|China|Corea del Sur|Vietnam
+1|¿Qué río pasa por El Cairo?|El Nilo|El Congo|El Níger|El Tigris
+1|¿De qué comunidad es capital Santiago de Compostela?|Galicia|Asturias|Cantabria|País Vasco
+2|¿Cuál es la capital de Grecia?|Atenas|Salónica|Esparta|Corinto
+2|¿Qué ciudad es la sede del Gobierno de Suiza?|Berna|Zúrich|Ginebra|Basilea
+2|¿Cuál es la capital de Brasil?|Brasilia|Río de Janeiro|São Paulo|Salvador de Bahía
+2|¿Qué río marca buena parte de la frontera entre Estados Unidos y México?|El río Bravo|El Colorado|El Misisipi|El Columbia
+2|¿En qué país está San Pedro de Atacama, puerta del famoso desierto?|Chile|Argentina|Bolivia|Ecuador
+2|¿Cuál es la isla más grande del mundo?|Groenlandia|Madagascar|Borneo|Nueva Guinea
+2|¿Qué mar baña las playas de Cancún?|El Caribe|El Mediterráneo|El Rojo|El Báltico
+2|¿En qué océano está Madagascar?|En el Índico|En el Atlántico|En el Pacífico|En el Ártico
+2|¿Cuál es la capital de Vietnam?|Hanói|Ho Chi Minh|Da Nang|Hue
+2|¿Cuál es el país más poblado de África?|Nigeria|Egipto|Etiopía|Sudáfrica
+2|¿Qué cordillera recorre el oeste de Sudamérica?|Los Andes|Las Rocosas|Los Alpes|Los Apalaches
+2|¿En qué país está la ciudad de piedra de Petra?|En Jordania|En Siria|En Egipto|En Líbano
+2|¿Cuál es la capital de Perú?|Lima|Cuzco|Arequipa|Quito
+2|¿Cuál es el río más largo de la península ibérica?|El Tajo|El Ebro|El Duero|El Guadiana
+3|¿Cuál es la capital de Mongolia?|Ulán Bator|Astaná|Biskek|Taskent
+3|¿Cuál es la capital de Etiopía?|Adís Abeba|Nairobi|Jartum|Asmara
+3|¿Qué estrecho separa Asia de América?|El de Bering|El de Magallanes|El de Malaca|El de Ormuz
+3|¿Cuál es la capital de Eslovenia?|Liubliana|Bratislava|Zagreb|Sarajevo
+3|¿Qué país tiene más husos horarios, contando sus territorios de ultramar?|Francia|Rusia|Estados Unidos|Reino Unido
+3|¿Cuál es la montaña más alta de África?|El Kilimanjaro|El monte Kenia|El Toubkal|El Ras Dashen
+3|¿Qué mar cerrado se considera también el lago más grande del mundo?|El Caspio|El de Aral|El Muerto|El Negro
+3|¿Cuál es el río más caudaloso del mundo?|El Amazonas|El Nilo|El Congo|El Yangtsé
+3|¿En qué país está la histórica ciudad de Tombuctú?|En Malí|En Níger|En Mauritania|En Chad
+3|¿Qué península quedó dividida en dos países cerca del paralelo 38?|La de Corea|La de Indochina|La de Crimea|La de Kamchatka
+3|¿Cuál es la fosa oceánica más profunda?|La de las Marianas|La de Tonga|La de Puerto Rico|La de las Kuriles
+3|¿Cuál es la capital de Islandia?|Reikiavik|Tórshavn|Nuuk|Helsinki
+3|¿Cuál es la isla más grande del Mediterráneo?|Sicilia|Cerdeña|Chipre|Creta
+3|¿Con qué país tiene España su frontera más larga?|Con Portugal|Con Francia|Con Andorra|Con Marruecos
+4|¿Cuál es la capital de Burkina Faso?|Uagadugú|Bamako|Niamey|Lomé
+4|¿Cuál es la capital de Birmania desde 2006?|Naipyidó|Rangún|Mandalay|Vientián
+4|¿Cuál es la capital de Palaos?|Ngerulmud|Koror|Majuro|Palikir
+4|¿Cuál es la capital de Surinam?|Paramaribo|Georgetown|Cayena|Puerto España
+4|¿Cuál es la capital de Tayikistán?|Dusambé|Biskek|Asjabad|Taskent
+4|¿Cuál es la capital de Vanuatu?|Port Vila|Honiara|Suva|Apia
+4|¿Cuál es la capital de Eritrea?|Asmara|Yibuti|Mogadiscio|Yuba
+4|¿Cuál es la capital de Moldavia?|Chisináu|Minsk|Skopie|Tiráspol
+4|¿Qué dos países sin mar están rodeados solo por otros países sin mar?|Liechtenstein y Uzbekistán|Suiza y Austria|Bolivia y Paraguay|Nepal y Bután
+4|¿Cuál es el punto más bajo de tierra firme?|La orilla del mar Muerto|El valle de la Muerte|La depresión de Danakil|La depresión de Turfán
+4|¿Cuál es el volcán más alto del mundo sobre el nivel del mar?|Ojos del Salado|Cotopaxi|Kilimanjaro|Popocatépetl
+4|¿Qué cumbre es el punto más alejado del centro de la Tierra?|El Chimborazo|El Everest|El Aconcagua|El K2
+4|¿Qué estrecho separa las dos islas principales de Nueva Zelanda?|El de Cook|El de Bass|El de Torres|El de Foveaux
+4|¿Qué estrecho separa Australia de Tasmania?|El de Bass|El de Torres|El de Cook|El de Drake
+4|¿A qué país pertenece la isla de Socotra?|A Yemen|A Omán|A Somalia|A Kenia
+4|¿Qué río pasa por Bagdad?|El Tigris|El Éufrates|El Jordán|El Karún
+4|¿Qué río forma un delta interior en Botsuana y no llega al mar?|El Okavango|El Zambeze|El Limpopo|El Orange
+4|¿En qué país está la ciudad de Samarcanda?|En Uzbekistán|En Kazajistán|En Irán|En Turkmenistán
+4|¿Qué territorio ruso está entre Polonia y Lituania?|Kaliningrado|Carelia|Múrmansk|Daguestán
+4|¿Qué país tiene frontera terrestre con catorce países, igual que Rusia?|China|India|Brasil|Alemania
+4|¿Cuál es el segundo lago más profundo del mundo?|El Tanganica|El Titicaca|El Victoria|El Superior
+4|¿A qué país pertenece el archipiélago de Svalbard?|A Noruega|A Rusia|A Dinamarca|A Islandia
+4|¿En qué provincia española nace el río Tajo?|En Teruel|En Cuenca|En Guadalajara|En Soria
+4|¿A qué provincia pertenece el Rincón de Ademuz, separado del resto de ella?|A Valencia|A Teruel|A Cuenca|A Castellón
 `;

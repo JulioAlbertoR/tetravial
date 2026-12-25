@@ -39,4 +39,64 @@
 3|¿Cómo se llama la ciudad submarina de «BioShock»?|Rapture|Columbia|Atlantis|Aquapolis
 3|¿Qué ordenador de Sinclair, con teclas de goma, fue muy popular en España en los 80?|ZX Spectrum|Commodore 64|MSX|Amstrad CPC
 3|¿En qué año salió el primer «Super Mario Bros.» en Japón?|1985|1981|1989|1979
+1|¿De qué color es la gorra de Mario?|Roja|Verde|Azul|Amarilla
+1|¿Qué recoge Sonic por los niveles?|Anillos|Monedas|Setas|Plátanos
+1|¿En qué juego de carreras lanzas caparazones y pieles de plátano?|Mario Kart|Gran Turismo|Need for Speed|Forza Horizon
+1|¿Qué se lanza para atrapar un Pokémon?|Una Poké Ball|Una red|Una jaula|Un lazo
+1|¿Qué saga anual de fútbol pasó a llamarse EA Sports FC?|FIFA|Pro Evolution Soccer|Football Manager|Captain Tsubasa
+1|¿De qué tipo es Pikachu?|Eléctrico|Fuego|Agua|Planta
+1|¿Cómo se llama el dinosaurio verde amigo de Mario?|Yoshi|Toad|Wario|Donkey Kong
+1|¿En qué plataforma juegas a mundos creados por otros usuarios con muñecos cuadrados?|Roblox|Netflix|Twitch|Discord
+2|¿Cuál es el Pokémon inicial de fuego en la primera generación?|Charmander|Squirtle|Bulbasaur|Cyndaquil
+2|¿Qué empresa creó «Fortnite»?|Epic Games|Activision|Ubisoft|Valve
+2|¿Qué tienda de juegos para PC pertenece a Valve?|Steam|GOG|Epic Games Store|Ubisoft Connect
+2|¿Cómo se llama el reino de la princesa Zelda?|Hyrule|Azeroth|Tamriel|Lordran
+2|¿En qué saga los protagonistas usan una hoja oculta en la muñeca?|Assassin’s Creed|Hitman|Far Cry|Splinter Cell
+2|¿Quién es el científico malvado enemigo de Sonic?|Doctor Eggman|Doctor Wily|Bowser|Wario
+2|¿En qué saga el héroe es el Jefe Maestro?|Halo|Gears of War|Doom|Destiny
+2|¿Qué juego de lucha enfrenta a Mario, Link, Pikachu y otros?|Super Smash Bros.|Tekken|Mortal Kombat|SoulCalibur
+2|¿En qué juego cuidas de un pueblo o una isla con Tom Nook?|Animal Crossing|Stardew Valley|Harvest Moon|Farming Simulator
+2|¿Cómo se llama el remate brutal de «Mortal Kombat»?|Fatality|Hadoken|Critical hit|Headshot
+2|¿Qué consola de Nintendo popularizó el mando con sensor de movimiento en 2006?|Wii|GameCube|Nintendo 64|Switch
+2|¿Cómo se llama la chica que viaja con Joel en «The Last of Us»?|Ellie|Clementine|Aloy|Jill
+2|¿En qué juego de móvil lanzas pájaros contra cerdos?|Angry Birds|Flappy Bird|Candy Crush|Cut the Rope
+2|¿Qué juego de móvil llenó las calles de cazadores de criaturas en 2016?|Pokémon GO|Clash Royale|Candy Crush|Subway Surfers
+3|¿Quién es el villano principal de «Final Fantasy VII»?|Sefirot|Kefka|Artemisa|Kuja
+3|¿Qué estudio creó «The Witcher 3»?|CD Projekt Red|Bethesda|BioWare|Obsidian
+3|¿Qué estudio creó «Baldur’s Gate 3»?|Larian Studios|Obsidian|BioWare|CD Projekt Red
+3|¿En qué continente transcurren los juegos de «The Elder Scrolls»?|Tamriel|Azeroth|Faerûn|Thedas
+3|¿Qué empresa creó «World of Warcraft»?|Blizzard|Valve|Square Enix|NCSoft
+3|¿Cómo se llama el físico protagonista de «Half-Life»?|Gordon Freeman|Adam Jensen|Isaac Clarke|JC Denton
+3|¿Quién es la protagonista de «Metroid»?|Samus Aran|Bayonetta|Chun-Li|Jill Valentine
+3|¿Qué estudio español creó «Commandos» en 1998?|Pyro Studios|Dinamic|MercurySteam|Tequila Works
+3|¿Qué estudio español desarrolló «Metroid Dread»?|MercurySteam|Pyro Studios|Tequila Works|The Game Kitchen
+3|¿Cuántos colosos hay que derrotar en «Shadow of the Colossus»?|16|12|20|24
+3|¿Qué juego de Toby Fox se puede terminar sin matar a nadie?|Undertale|Celeste|Hollow Knight|Braid
+3|¿Cómo se llama el reino de insectos de «Hollow Knight»?|Hallownest|Drangleic|Lordran|Yharnam
+3|¿En qué año salió la primera PlayStation en Japón?|1994|1992|1996|1998
+3|¿Qué truco clásico empieza por «arriba, arriba, abajo, abajo»?|El código Konami|El código Capcom|El código Sega|El código Namco
+4|¿Quién encabezó la creación de «Spacewar!» en el MIT en 1962?|Steve Russell|Ralph Baer|Nolan Bushnell|William Higinbotham
+4|¿Cuál fue la primera consola doméstica, lanzada en 1972?|Magnavox Odyssey|Atari 2600|Fairchild Channel F|ColecoVision
+4|¿Qué ingeniero ideó la «Brown Box», origen de la Magnavox Odyssey?|Ralph Baer|Steve Russell|Nolan Bushnell|Jerry Lawson
+4|¿Quién diseñó «Pac-Man»?|Toru Iwatani|Tomohiro Nishikado|Shigeru Miyamoto|Yu Suzuki
+4|¿Quién creó «Space Invaders»?|Tomohiro Nishikado|Toru Iwatani|Gunpei Yokoi|Hideki Kamiya
+4|¿Quién ideó la cruceta de Nintendo y las Game & Watch?|Gunpei Yokoi|Satoru Iwata|Masayuki Uemura|Genyo Takeda
+4|¿Qué juego de Atari acabó enterrado en un vertedero de Nuevo México?|E. T.|Pitfall!|Adventure|River Raid
+4|¿Quién programó «La abadía del crimen»?|Paco Menéndez|Paco Suárez|Gonzalo Suárez|Víctor Ruiz
+4|¿Qué compañía española publicó «Fernando Martín Basket Master»?|Dinamic|Opera Soft|Topo Soft|Zigurat
+4|¿Qué compañía española publicó «Mad Mix Game»?|Topo Soft|Dinamic|Opera Soft|Zigurat
+4|¿Quién compuso la música de «Final Fantasy VII»?|Nobuo Uematsu|Koji Kondo|Yoko Shimomura|Koichi Sugiyama
+4|¿Quién compuso la música de «Super Mario Bros.»?|Koji Kondo|Nobuo Uematsu|Hirokazu Tanaka|Koichi Sugiyama
+4|¿Qué diseñador lleva su nombre en la saga «Civilization»?|Sid Meier|Will Wright|Peter Molyneux|Brian Reynolds
+4|¿Quién creó «Populous» y «Fable»?|Peter Molyneux|Sid Meier|Richard Garriott|Warren Spector
+4|¿Quién creó la saga de rol «Ultima»?|Richard Garriott|Robert Woodhead|John Romero|Chris Roberts
+4|¿Quién dirigió «The Secret of Monkey Island»?|Ron Gilbert|Al Lowe|Roberta Williams|Jane Jensen
+4|¿Cómo se llama el aspirante a pirata de «Monkey Island»?|Guybrush Threepwood|LeChuck|Bernard Bernoulli|Manny Calavera
+4|¿Quién programó el motor gráfico del primer «Doom»?|John Carmack|John Romero|Tim Sweeney|Gabe Newell
+4|¿Quién dirigió «ICO» y «Shadow of the Colossus»?|Fumito Ueda|Goichi Suda|Keita Takahashi|Yoko Taro
+4|¿Quién dirigió «NieR: Automata»?|Yoko Taro|Hideki Kamiya|Fumito Ueda|Tetsuya Nomura
+4|¿Qué dibujante de manga diseñó los personajes de «Chrono Trigger»?|Akira Toriyama|Yoshitaka Amano|Tetsuya Nomura|Katsuhiro Otomo
+4|¿Qué número tiene Mew en la Pokédex nacional?|151|150|149|152
+4|¿Cómo se llama la inteligencia artificial de «System Shock»?|SHODAN|GLaDOS|EDI|Cortana
+4|¿Qué estudio creó «Disco Elysium»?|ZA/UM|Obsidian|Larian Studios|Supergiant Games
 `;
