@@ -193,7 +193,8 @@
       recordar(CLAVE_SALA, null);
       pantallaEntrada({ aviso });
     };
-    const alCambiar = (sala) => {
+    const alCambiar = (datos) => {
+      const sala = datos?.fase ? datos : null; // al borrarse la sala puede quedar un instante solo mi marca de presencia
       if (empezada) {
         if (volviendo) return undefined;
         if (sala && (sala.fase === "sala" || esOtraPartida(sala))) return volverALaSala();
