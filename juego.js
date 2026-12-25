@@ -492,7 +492,8 @@
     pintar("Ha superado la final.", resumenDePuntos(), ...(mesa ? otraEnLaSala() : [otra]));
     panel.querySelector("h2").textContent = `¡${ganador.nombre} gana la partida!`;
     if (!mesa) panel.lastElementChild.remove(); // «Salir al inicio» haría lo mismo
-    panel.querySelector(".turno .boton")?.focus();
+    panel.querySelector(".turno .boton")?.focus({ preventScroll: true }); // que se vea el tablero
+    tablero.celebrar(partida.turno, ganador.nombre);
   }
 
   /** @param {boolean} esNueva las partidas guardadas ya tienen decidido el turno */

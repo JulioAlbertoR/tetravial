@@ -4,6 +4,7 @@
   const UNIDADES = 14; // 11 casillas de 1 y dos esquinas de 1,5
   const PASO_MS = 190;
   const TIRADA_MS = 1500;
+  const BOTES = [0.38, 0.76]; // en qué parte de la tirada toca el dado el tablero
   const COLORES_JUGADOR = ["#e5262f", "#1f8f4d", "#f0b400", "#7a3fd1"];
   const HUECOS = [[-0.24, 0.02], [0.24, 0.02], [-0.24, 0.42], [0.24, 0.42]]; // sitio de cada ficha en su casilla
   const ESQUINAS = {
@@ -18,9 +19,8 @@
     R: ["110", "101", "110", "101", "101"], A: ["010", "101", "111", "101", "101"],
     V: ["101", "101", "101", "010", "010"], I: ["1", "1", "1", "1", "1"], L: ["100", "100", "100", "100", "111"],
   };
-  const PUNTOS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
-  // Giro (x, y) que deja cada cara mirando hacia arriba en el tablero.
-  const GIRO_CARA = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [180, 0] };
+  const LETRAS_MINIMAS = 5; // con nombres más cortos la letra ya no crece
+  const LAMINAS = 9; // el grosor del tablero se hace apilando láminas: así las esquinas también son redondas
 
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
   const RITMO_NORMAL = new URLSearchParams(location.search).has("rapido") ? 0.03 : 1; // ?rapido: para probar partidas
@@ -97,20 +97,16 @@
     return { x: centroEje(col) + dx, y: centroEje(fila) + dy };
   }
 
-  function crearDado() {
-    const dado = crear("div", "dado");
-    const cubo = crear("div", "cubo");
-    for (let cara = 1; cara <= 6; cara++) {
-      const lado = crear("div", `cara cara-${cara}`);
-      PUNTOS[cara].forEach((hueco) => {
-        const punto = crear("i");
-        punto.style.gridArea = `${Math.ceil(hueco / 3)} / ${((hueco - 1) % 3) + 1}`;
-        lado.append(punto);
-      });
-      cubo.append(lado);
-    }
-    dado.append(cubo);
-    return { dado, cubo };
+  /** Las primeras láminas sobresalen cada vez un poco más y redondean el borde de arriba. */
+  function crearGrosor() {
+    return Array.from({ length: LAMINAS }, (_, i) => {
+      const lamina = crear("div", "lamina");
+      const hondo = (i + 1) / LAMINAS;
+      const saliente = 0.09 * Math.sqrt(1 - (1 - Math.min(1, hondo * 2.5)) ** 2);
+      lamina.style.setProperty("--hondo", hondo.toFixed(3));
+      lamina.style.setProperty("--saliente", saliente.toFixed(3));
+      return lamina;
+    });
   }
 
   /** @param {HTMLElement} tableroEl @param {ReturnType<typeof Logica.crearTablero>} casillas */
@@ -139,9 +135,9 @@
     rotuloLejano.classList.add("lejano");
     centro.append(rotuloLejano, meta, rotulo("TETRAVIAL"));
     capa.append(centro);
-    const dados = [crearDado(), crearDado()];
-    capa.append(...dados.map((d) => d.dado));
-    tableroEl.append(capa);
+    const dados = [Dado.crear(), Dado.crear()];
+    capa.append(...dados.flatMap((d) => [d.sombra, d.dado]));
+    tableroEl.append(...crearGrosor(), capa);
 
     let peones = [];
 
@@ -180,32 +176,47 @@
 
     /** @param {number[]} valores uno o dos; el dado que no se tira se esconde */
     async function tirarDados(valores) {
-      raiz.Sonido.dados();
       const quieto = sinMovimiento.matches;
-      dados.forEach(({ dado, cubo }, i) => {
-        dado.classList.toggle("visible", i < valores.length);
+      raiz.Sonido.dados(valores.length, quieto ? [0] : BOTES.map((parte) => (parte * TIRADA_MS * ritmo) / 1000));
+      dados.forEach(({ dado, cubo, sombra, iluminar }, i) => {
+        [dado, sombra].forEach((nodo) => nodo.classList.toggle("visible", i < valores.length));
         if (i >= valores.length) return;
-        const [gx, gy] = GIRO_CARA[valores[i]];
+        const [gx, gy] = Dado.GIRO_CARA[valores[i]];
         const lado = i === 0 ? -1 : 1;
         const x = lado * (1.2 + Math.random() * 0.8);
         const y = 0.3 + Math.random() * 0.8;
         const giro = Math.random() * 70 - 35;
         const en = (dx, dy, alto, z) =>
           `translate3d(calc(var(--u) * ${dx}), calc(var(--u) * ${dy}), calc(var(--u) * ${alto})) rotateZ(${z}deg)`;
+        // La sombra sigue al dado por el tablero, y cuanto más alto está, más grande y tenue es.
+        const debajo = (dx, dy, alto, z) => ({
+          transform: `translate3d(calc(var(--u) * ${dx - alto * 0.12}), calc(var(--u) * ${dy - alto * 0.06}), 1px) rotateZ(${z}deg) scale(${1 + alto * 0.12})`,
+          opacity: 1 / (1 + alto * 0.7),
+        });
         const reposo = 0.56; // medio dado: apoyado en el tablero
         const final = en(x, y, reposo, giro);
         const caraFinal = `rotateX(${gx}deg) rotateY(${gy}deg)`;
         dado.style.transform = final;
+        Object.assign(sombra.style, debajo(x, y, 0, giro));
+        iluminar(valores[i], giro);
         cubo.style.transform = caraFinal;
         if (quieto) return;
         const tiempo = { duration: TIRADA_MS * ritmo, easing: "linear" };
         dado.animate([
           { transform: en(x + lado, 7, 5, giro - 300), easing: "ease-in" },
-          { transform: en(x + lado * 0.8, 3.4, reposo + 0.2, giro - 170), offset: 0.38, easing: "ease-out" },
+          { transform: en(x + lado * 0.8, 3.4, reposo + 0.2, giro - 170), offset: BOTES[0], easing: "ease-out" },
           { transform: en(x + lado * 0.5, 1.8, 2, giro - 90), offset: 0.56, easing: "ease-in" },
-          { transform: en(x + lado * 0.2, y + 0.4, reposo + 0.1, giro - 30), offset: 0.76, easing: "ease-out" },
+          { transform: en(x + lado * 0.2, y + 0.4, reposo + 0.1, giro - 30), offset: BOTES[1], easing: "ease-out" },
           { transform: en(x + lado * 0.1, y + 0.2, 0.9, giro - 10), offset: 0.87, easing: "ease-in" },
           { transform: final },
+        ], tiempo);
+        sombra.animate([
+          { ...debajo(x + lado, 7, 4.4, giro - 300), easing: "ease-in" },
+          { ...debajo(x + lado * 0.8, 3.4, 0.2, giro - 170), offset: BOTES[0], easing: "ease-out" },
+          { ...debajo(x + lado * 0.5, 1.8, 1.4, giro - 90), offset: 0.56, easing: "ease-in" },
+          { ...debajo(x + lado * 0.2, y + 0.4, 0.1, giro - 30), offset: BOTES[1], easing: "ease-out" },
+          { ...debajo(x + lado * 0.1, y + 0.2, 0.3, giro - 10), offset: 0.87, easing: "ease-in" },
+          debajo(x, y, 0, giro),
         ], tiempo);
         cubo.animate([
           { transform: `rotateX(${gx + 900}deg) rotateY(${gy - 720 * lado}deg)`, easing: "cubic-bezier(.2,.6,.4,1)" },
@@ -235,7 +246,19 @@
       peones.forEach((p, i) => p.classList.toggle("activo", i === indice));
     }
 
-    return { ponerPeones, moverPeon, tirarDados, ofrecer, senalar, marcarTurno };
+    /** Cartel de pie en el centro del tablero con quien ha ganado, y confeti. */
+    function celebrar(indice, nombre) {
+      const cartel = crear("div", "cartel");
+      const placa = crear("div", "placa");
+      cartel.setAttribute("aria-hidden", "true"); // el panel ya lo dice
+      placa.style.setProperty("--letras", Math.max(LETRAS_MINIMAS, [...nombre].length));
+      placa.append(peon(COLORES_JUGADOR[indice]), crear("b", "", nombre), crear("span", "", "¡gana!"));
+      cartel.append(placa);
+      capa.append(cartel);
+      raiz.Confeti.lanzar(capa.querySelector(".centro").getBoundingClientRect());
+    }
+
+    return { ponerPeones, moverPeon, tirarDados, ofrecer, senalar, marcarTurno, celebrar };
   }
 
   raiz.Tablero = { montar, crear, icono, peon, rotulo, esperar, acelerar, ESQUINAS, COLORES_JUGADOR };
