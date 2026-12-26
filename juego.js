@@ -686,7 +686,8 @@
     const perfil = Perfil.leer();
     const cuenta = boton(perfil ? `Mi perfil: ${perfil.nombre}` : "Guardar mi progreso", "boton claro");
     cuenta.onclick = () => Cuenta.abrir();
-    panel.replaceChildren(...partes, formulario, online, cuenta, Aplicacion.botonInstalar(), proponer, comoSeJuega(), listaDeRangos());
+    panel.replaceChildren(...partes, formulario, online, cuenta, Aplicacion.botonInstalar(), proponer, comoSeJuega(), listaDeRangos(),
+      Informacion.botones({ version: VERSION, preguntas: Object.values(PREGUNTAS).flat().length }));
     tablero.ponerPeones(PUESTOS.map(() => ({ pos: 0, enFinal: false })));
   }
 
