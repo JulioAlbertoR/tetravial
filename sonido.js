@@ -154,11 +154,10 @@
     victoria: fanfarria,
     enSilencio: () => silencio,
     callar(si) { callado = si; },
-    alternar() {
-      silencio = !silencio;
+    silenciar(si) {
+      silencio = si;
       if (silencio) banda?.disconnect(); // la fanfarria es larga: se corta en el acto
       try { localStorage.setItem(CLAVE, silencio ? "1" : "0"); } catch { /* sin almacenamiento, dura lo que la página */ }
-      return silencio;
     },
   };
 })(globalThis);

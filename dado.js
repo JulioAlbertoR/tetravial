@@ -19,7 +19,11 @@
   const UNIDADES_LADO = 14.7; // casillas que mide el tablero con el borde, igual que --u en estilo.css
   const MARGEN = 1.24; // el lienzo es algo más ancho que el tablero
   const GIRO_VISTA_MS = 700; // lo que tarda en cambiar de vista, con un poco de margen
+  const DENSIDAD_SENCILLA = 1.5;
   const SIGNOS = [-1, 1];
+  const COLORES = { blanco: "#ffffff", rojo: "#e0313a", azul: "#2f6fe4", verde: "#1f9a55", dorado: "#f2b632", negro: "#3a3d4d" };
+  const TINTA = "#1b1f4a";
+  const OSCURECE = 0.21; // cuánta tinta tiene la cara a la que no le da la luz
 
   const escalar = (a, b) => a.reduce((total, n, i) => total + n * b[i], 0);
   const unitario = (a) => a.map((n) => n / Math.hypot(...a));
@@ -44,7 +48,7 @@
     return {
       normal, vertices: [en(-PLANO, -PLANO), en(PLANO, -PLANO), en(PLANO, PLANO), en(-PLANO, PLANO)],
       puntos: PUNTOS[valor].flatMap((hueco) => [
-        { color: "#333a86", vertices: circulo(hueco, RADIO_PUNTO) }, { color: "#0f1230", vertices: circulo(hueco, RADIO_PUNTO * 0.84) },
+        { esBorde: true, vertices: circulo(hueco, RADIO_PUNTO) }, { esBorde: false, vertices: circulo(hueco, RADIO_PUNTO * 0.84) },
       ]),
     };
   }
@@ -94,6 +98,20 @@
     return desde.valores.map((n, j) => mezclar(n, hasta.valores[j], parte));
   }
 
+  const canales = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+
+  /** El color del dado en una cara, según la luz que recibe (1 es toda). */
+  function sombrear(color, luz) {
+    const tinta = canales(TINTA);
+    return `rgb(${canales(color).map((n, i) => Math.round(mezclar(n, tinta[i], (1 - luz) * OSCURECE))).join(" ")})`;
+  }
+
+  /** Los puntos: oscuros en los dados claros y blancos en los demás. */
+  function coloresDePuntos(color) {
+    const claridad = escalar(canales(color), [0.299, 0.587, 0.114]);
+    return claridad > 150 ? { borde: "#333a86", fondo: "#0f1230" } : { borde: "#c9cee4", fondo: "#ffffff" };
+  }
+
   function trazar(ctx, puntos, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -103,10 +121,10 @@
   }
 
   /** La sombra sigue al dado por el tablero, y cuanto más alto está, más grande y tenue es. */
-  function pintarSombra(ctx, proyectar, { x, y, alto, giro }) {
+  function pintarSombra(ctx, proyectar, { x, y, alto, giro }, { sencillo }) {
     const sube = Math.max(0, alto - LADO / 2);
-    ctx.globalAlpha = 0.2 / (1 + sube * 0.7);
-    for (let capa = 0; capa < CAPAS_SOMBRA; capa++) {
+    ctx.globalAlpha = (sencillo ? 0.45 : 0.2) / (1 + sube * 0.7);
+    for (let capa = sencillo ? CAPAS_SOMBRA - 1 : 0; capa < CAPAS_SOMBRA; capa++) {
       const medio = (LADO / 2) * (1 + sube * 0.12) + 0.16 - capa * 0.07;
       const corte = medio * 0.7;
       const contorno = [[-corte, -medio], [corte, -medio], [medio, -corte], [medio, corte], [corte, medio], [-corte, medio], [-medio, corte], [-medio, -corte]];
@@ -118,7 +136,8 @@
     ctx.globalAlpha = 1;
   }
 
-  function pintarDado(ctx, proyectar, { x, y, alto, giro, caraX, caraY }) {
+  function pintarDado(ctx, proyectar, { x, y, alto, giro, caraX, caraY }, { color, sencillo }) {
+    const puntosDe = coloresDePuntos(color);
     const colocar = (punto) => {
       const [a, b, c] = girar(punto, [caraX, caraY], giro);
       return proyectar([x + a * LADO, y + b * LADO, alto + c * LADO]);
@@ -128,12 +147,13 @@
       const mira = girar(normal, [caraX, caraY], giro);
       if (!deFrente(contorno)) return;
       const luz = Math.max(LUZ_MINIMA, escalar(mira, LUZ));
-      const color = `hsl(228 32% ${(100 - (1 - luz) * 17).toFixed(1)}%)`;
-      trazar(ctx, contorno, color);
-      ctx.strokeStyle = color; // tapa la rendija con la pieza de al lado
+      const deLaCara = sombrear(color, luz);
+      trazar(ctx, contorno, deLaCara);
+      ctx.strokeStyle = deLaCara; // tapa la rendija con la pieza de al lado
       ctx.lineWidth = 0.7;
       ctx.stroke();
-      puntos.forEach((punto) => trazar(ctx, punto.vertices.map(colocar), punto.color));
+      puntos.filter((punto) => !(sencillo && punto.esBorde))
+        .forEach((punto) => trazar(ctx, punto.vertices.map(colocar), punto.esBorde ? puntosDe.borde : puntosDe.fondo));
     });
   }
 
@@ -163,12 +183,13 @@
     const lienzo = document.createElement("canvas");
     const ctx = lienzo.getContext("2d");
     let posturas = [];
+    let aspecto = { color: COLORES.blanco, sencillo: false };
     let ultima = 0; // solo sigue moviéndose la última tirada
     lienzo.className = "dados";
     lienzo.setAttribute("aria-hidden", "true");
 
     function pintar() {
-      const densidad = Math.min(devicePixelRatio || 1, DENSIDAD_MAXIMA);
+      const densidad = Math.min(devicePixelRatio || 1, aspecto.sencillo ? DENSIDAD_SENCILLA : DENSIDAD_MAXIMA);
       const ancho = Math.round(tablero.offsetWidth * MARGEN);
       const alto = mesa.clientHeight;
       const izquierda = Math.round(tablero.offsetLeft + tablero.offsetWidth / 2 - ancho / 2);
@@ -181,8 +202,8 @@
       ctx.clearRect(0, 0, ancho, alto);
       if (!posturas.length) return;
       const proyectar = crearProyeccion(mesa, tablero, izquierda);
-      posturas.forEach((postura) => pintarSombra(ctx, proyectar, postura));
-      [...posturas].sort((a, b) => a.y - b.y).forEach((postura) => pintarDado(ctx, proyectar, postura));
+      posturas.forEach((postura) => pintarSombra(ctx, proyectar, postura, aspecto));
+      [...posturas].sort((a, b) => a.y - b.y).forEach((postura) => pintarDado(ctx, proyectar, postura, aspecto));
     }
 
     /** Llama a cadaVez con el avance, de 0 a 1, hasta acabar o hasta que empiece otra animación. */
@@ -210,6 +231,12 @@
       });
     }
 
+    /** @param {{ color?: string, sencillo?: boolean }} cambios */
+    function vestir(cambios) {
+      aspecto = { ...aspecto, ...cambios };
+      pintar();
+    }
+
     new ResizeObserver(pintar).observe(tablero);
     new ResizeObserver(pintar).observe(mesa);
     // Al cambiar de vista el tablero gira poco a poco, y los dados con él.
@@ -219,8 +246,8 @@
       const seguir = () => { pintar(); if (performance.now() < hasta) requestAnimationFrame(seguir); };
       seguir();
     });
-    return { lienzo, tirar };
+    return { lienzo, tirar, vestir };
   }
 
-  raiz.Dado = { crearLienzo, girar, interpolar, PIEZAS, LADO, GIRO_CARA, NORMAL_CARA };
+  raiz.Dado = { crearLienzo, COLORES, sombrear, coloresDePuntos, girar, interpolar, PIEZAS, LADO, GIRO_CARA, NORMAL_CARA };
 })(globalThis);

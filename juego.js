@@ -688,15 +688,6 @@
     tablero.ponerPeones(PUESTOS.map(() => ({ pos: 0, enFinal: false })));
   }
 
-  const vista = document.getElementById("vista");
-  vista.onclick = () => {
-    const arriba = document.documentElement.classList.toggle("desde-arriba");
-    vista.setAttribute("aria-pressed", String(arriba));
-  };
-  const sonido = document.getElementById("sonido");
-  sonido.setAttribute("aria-pressed", String(Sonido.enSilencio()));
-  sonido.onclick = () => sonido.setAttribute("aria-pressed", String(Sonido.alternar()));
-
   mostrarInicio();
   Cuenta.iniciar({
     usadas: () => usadas,

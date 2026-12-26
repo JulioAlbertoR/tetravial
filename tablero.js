@@ -22,9 +22,12 @@
     V: ["101", "101", "101", "010", "010"], I: ["1", "1", "1", "1", "1"], L: ["100", "100", "100", "100", "111"],
   };
   const LETRAS_MINIMAS = 5; // con nombres más cortos la letra ya no crece
-  const CORTES = 12;
-  const GROSOR = 0.62; // en casillas, igual que --grosor en estilo.css
-  const ENCOGE = 0.15; // lo que se ve más pequeña la base por estar más lejos
+  // El canto del tablero. «alto» va en casillas, igual que --grosor en estilo.css, y «encoge» es lo que se ve
+  // más pequeña la base por estar más lejos.
+  const CANTOS = {
+    alta: { cortes: 12, alto: 0.62, encoge: 0.15, redondeo: 0.09 },
+    baja: { cortes: 6, alto: 0.42, encoge: 0.1, redondeo: 0 },
+  };
 
   const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
   const RITMO_NORMAL = new URLSearchParams(location.search).has("rapido") ? 0.03 : 1; // ?rapido: para probar partidas
@@ -77,10 +80,32 @@
     return svg;
   }
 
+  /** La ficha de un jugador. Lleva las tres formas y estilo.css enseña la elegida: así cambian todas a la vez. */
   function peon(color) {
     const svg = crearSvg("0 0 40 64", "peon-svg");
-    trazo(svg, { d: "M20 2a11 11 0 0 1 7 19.500c2 1.500 2 4 0 5 1 12 4 18 8 24 3 5 1 11-15 11S2 55.500 5 50.500c4-6 7-12 8-24-2-1-2-3.500 0-5A11 11 0 0 1 20 2z", fill: color, stroke: "#1b1f4a", "stroke-width": 2 });
-    trazo(svg, { d: "M14 10a7 7 0 0 1 5-3M15 31c-1 9-3 14-6 19", fill: "none", stroke: "#fff", "stroke-opacity": 0.65, "stroke-width": 3, "stroke-linecap": "round" });
+    const forma = (clase, dentroDe = svg) => trazo(dentroDe, { class: clase, stroke: "#1b1f4a", "stroke-width": 2, "stroke-linejoin": "round", fill: color }, "g");
+    const brillo = (nodo, d) => trazo(nodo, { d, fill: "none", stroke: "#fff", "stroke-opacity": 0.65, "stroke-width": 3, "stroke-linecap": "round" });
+    const clasica = forma("forma-clasica");
+    trazo(clasica, { d: "M20 2a11 11 0 0 1 7 19.500c2 1.500 2 4 0 5 1 12 4 18 8 24 3 5 1 11-15 11S2 55.500 5 50.500c4-6 7-12 8-24-2-1-2-3.500 0-5A11 11 0 0 1 20 2z" });
+    brillo(clasica, "M14 10a7 7 0 0 1 5-3M15 31c-1 9-3 14-6 19");
+
+    const ajedrez = forma("forma-ajedrez");
+    trazo(ajedrez, { d: "M15 25c0 9-2 14-5 20h20c-3-6-5-11-5-20z" });
+    trazo(ajedrez, { d: "M20 3a9.500 9.500 0 1 1 0 19 9.500 9.500 0 0 1 0-19z" });
+    trazo(ajedrez, { x: 10.5, y: 21, width: 19, height: 5, rx: 2.5 }, "rect");
+    trazo(ajedrez, { d: "M9 45h22c1 4 4 5 5 9H4c1-4 4-5 5-9z" });
+    trazo(ajedrez, { x: 2, y: 54, width: 36, height: 8, rx: 2.5 }, "rect");
+    brillo(ajedrez, "M15 11a6 6 0 0 1 4-3M17 30c0 5-1 8-2.500 11M8 58h9");
+
+    const parchis = forma("forma-parchis");
+    const dePie = trazo(parchis, { class: "de-pie" }, "g");
+    trazo(dePie, { d: "M2 38v10c0 7.500 8 13.500 18 13.500s18-6 18-13.500V38z" });
+    trazo(dePie, { d: "M2 38v10c0 7.500 8 13.500 18 13.500s18-6 18-13.500V38z", fill: "#04061c", "fill-opacity": 0.28 });
+    trazo(dePie, { cx: 20, cy: 38, rx: 18, ry: 13.5 }, "ellipse");
+    trazo(dePie, { cx: 20, cy: 38, rx: 11.5, ry: 8.2, fill: "#fff", "fill-opacity": 0.35, "stroke-opacity": 0.55, "stroke-width": 1.5 }, "ellipse");
+    const tumbada = trazo(parchis, { class: "tumbada" }, "g");
+    trazo(tumbada, { cx: 20, cy: 44, r: 18 }, "circle");
+    trazo(tumbada, { cx: 20, cy: 44, r: 11.5, fill: "#fff", "fill-opacity": 0.35, "stroke-opacity": 0.55, "stroke-width": 1.5 }, "circle");
     return svg;
   }
 
@@ -106,18 +131,18 @@
    * un poco más pequeño y más cerca. Así es una sola imagen, que va fluida aunque no haya tarjeta gráfica.
    * Los primeros cortes sobresalen cada vez un poco más y redondean el borde de arriba.
    */
-  function grosor() {
+  function grosor({ cortes: cuantos, alto, encoge, redondeo }) {
     const medida = (n) => `calc(var(--u) * ${n.toFixed(3)})`;
     const baja = (n) => `calc(var(--caida) * var(--u) * ${n.toFixed(3)})`;
-    const cortes = Array.from({ length: CORTES }, (_, i) => {
-      const hondo = (i + 1) / CORTES;
-      const saliente = 0.09 * Math.sqrt(1 - (1 - Math.min(1, hondo * 2.5)) ** 2);
-      const color = `color-mix(in srgb, #0c0f2c ${Math.round(hondo * 100)}%, #4a53ab)`;
-      return `0 ${baja(hondo * GROSOR)} 0 ${medida(saliente - hondo * ENCOGE)} ${color}`;
+    const cortes = Array.from({ length: cuantos }, (_, i) => {
+      const hondo = (i + 1) / cuantos;
+      const saliente = redondeo * Math.sqrt(1 - (1 - Math.min(1, hondo * 2.5)) ** 2);
+      const color = redondeo ? `color-mix(in srgb, var(--canto-hondo) ${Math.round(hondo * 100)}%, var(--canto))` : "var(--canto-hondo)";
+      return `0 ${baja(hondo * alto)} 0 ${medida(saliente - hondo * encoge)} ${color}`;
     });
     const enLaMesa = [
-      `0 ${baja(GROSOR)} ${medida(0.25)} ${medida(0.12 - ENCOGE)} rgba(16, 22, 60, .55)`,
-      `${medida(0.25)} calc(${baja(GROSOR)} + ${medida(0.55)}) ${medida(1.3)} ${medida(0.15 - ENCOGE)} rgba(20, 30, 80, .5)`,
+      `0 ${baja(alto)} ${medida(0.25)} ${medida(0.12 - encoge)} rgba(16, 22, 60, .55)`,
+      `${medida(0.25)} calc(${baja(alto)} + ${medida(0.55)}) ${medida(1.3)} ${medida(0.15 - encoge)} rgba(20, 30, 80, .5)`,
     ];
     return [...cortes, ...enLaMesa].join();
   }
@@ -185,13 +210,21 @@
     rotuloLejano.classList.add("lejano");
     centro.append(rotuloLejano, meta, rotulo("TETRAVIAL"));
     capa.append(centro);
-    tableroEl.style.boxShadow = grosor();
     tableroEl.append(capa);
     const fichas = espacio();
     const dados = Dado.crearLienzo(tableroEl);
     tableroEl.after(fichas.piezas, dados.lienzo);
 
     let peones = [];
+    let turno = 0;
+
+    function vestirDados({ dados: color, resolucion }) {
+      dados.vestir({ color: Dado.COLORES[color] ?? COLORES_JUGADOR[turno], sencillo: resolucion === "baja" });
+    }
+    raiz.Ajustes.alCambiar((ajustes) => {
+      tableroEl.style.boxShadow = grosor(CANTOS[ajustes.resolucion]);
+      vestirDados(ajustes);
+    });
 
     function colocar(indice, casilla) {
       const { x, y } = posicion(casilla, indice, peones.length);
@@ -229,6 +262,7 @@
     /** @param {number[]} valores uno o dos; el dado que no se tira se esconde */
     async function tirarDados(valores) {
       const quieto = sinMovimiento.matches;
+      vestirDados(raiz.Ajustes.actuales()); // pueden ser del color de quien tira
       raiz.Sonido.dados(valores.length, quieto ? [0] : BOTES.map((parte) => (parte * TIRADA_MS * ritmo) / 1000));
       dados.tirar(valores.map(recorridoDado), quieto ? 0 : TIRADA_MS * ritmo);
       await esperar(quieto ? 200 : TIRADA_MS + 150);
@@ -250,6 +284,7 @@
     }
 
     function marcarTurno(indice) {
+      turno = indice;
       peones.forEach((p, i) => p.classList.toggle("activo", i === indice));
     }
 

@@ -24,6 +24,15 @@ test("los contornos de las 26 piezas miran hacia fuera, para saber cuáles se ve
   }
 });
 
+test("cada cara se oscurece según la luz y los puntos siempre contrastan con el dado", () => {
+  const { sombrear, coloresDePuntos, COLORES } = globalThis.Dado;
+  assert.equal(sombrear("#ffffff", 1), "rgb(255 255 255)");
+  const brillo = (texto) => texto.match(/\d+/g).reduce((t, n) => t + Number(n), 0);
+  for (const color of Object.values(COLORES)) assert.ok(brillo(sombrear(color, 0)) < brillo(sombrear(color, 1)), color);
+  assert.deepEqual(["blanco", "dorado", "rojo", "azul", "verde", "negro"].map((c) => coloresDePuntos(COLORES[c]).fondo === "#ffffff"),
+    [false, false, true, true, true, true]);
+});
+
 test("un recorrido empieza y acaba en sus extremos y pasa por los puntos intermedios", () => {
   const { interpolar } = globalThis.Dado;
   const recorrido = [{ en: 0, valores: [0, 10], paso: "cae" }, { en: 0.4, valores: [4, 2] }, { en: 1, valores: [8, 0] }];
