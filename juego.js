@@ -503,6 +503,7 @@
     const ganador = L.actual(partida);
     guardarPartida(null);
     mesa?.terminar();
+    Aplicacion.mantenerPantalla(false);
     if (contestadaAqui) premiar(Rangos.porGanar({ meta: partida.meta, nivel: ganador.nivel, rivales: rivales() }));
     const delPerfil = partida.jugadores.findIndex((j, i) => esDeAqui(i) && Perfil.es(j.nombre));
     if (participa && delPerfil >= 0) anotarEnPerfil(delPerfil, { jugadas: 1, ganadas: delPerfil === partida.turno ? 1 : 0 });
@@ -521,6 +522,7 @@
   async function jugar(inicial, esNueva, mesaOnline = null) {
     mesa = mesaOnline;
     mesa?.alCambiar(pintarConexiones);
+    Aplicacion.mantenerPantalla(true);
     partida = inicial;
     tablero.ponerPeones(partida.jugadores);
     scrollTo(0, 0);
@@ -596,7 +598,7 @@
       "Si aciertas la pregunta, ganas la ficha de ese tema y vuelves a tirar, hasta tres veces por turno. Si tiras dos dados y salen iguales, repites aunque falles.",
       "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas y vuelves a tirar.",
       "Al reunir las fichas necesarias vas al centro y en tu próximo turno juegas la final. Gana quien acierte 3 de las 4 preguntas. Si antes te roban una ficha y ya no te llegan, vuelves a tu última casilla.",
-      "Para jugar cada uno desde su móvil, pulsa «Jugar online», crea una sala y comparte el enlace. Si alguien se desconecta, la máquina juega por él hasta que vuelva.",
+      "Para jugar cada uno desde su móvil, pulsa «Jugar online», crea una sala y comparte el enlace. Si alguien se desconecta, la máquina juega por él hasta que vuelva. Da igual que unos usen la aplicación y otros el navegador.",
       `En las partidas online hay ${SEGUNDOS_PARA_TIRAR} segundos para tirar los dados. Si se acaban, pierdes el turno.`,
       "La dificultad se elige para cada jugador, así pueden jugar juntos mayores y pequeños. En «Muy difícil» solo salen preguntas para expertos.",
       "Las máquinas tienen cuatro niveles. Empanado falla mucho y mueve sin pensar; Espabilado acierta algo más de la mitad; Humano acierta tres de cada cuatro, y Demente casi nunca falla y, si puede, le roba a quien ya está en el centro.",
@@ -684,7 +686,7 @@
     const perfil = Perfil.leer();
     const cuenta = boton(perfil ? `Mi perfil: ${perfil.nombre}` : "Guardar mi progreso", "boton claro");
     cuenta.onclick = () => Cuenta.abrir();
-    panel.replaceChildren(...partes, formulario, online, cuenta, proponer, comoSeJuega(), listaDeRangos());
+    panel.replaceChildren(...partes, formulario, online, cuenta, Aplicacion.botonInstalar(), proponer, comoSeJuega(), listaDeRangos());
     tablero.ponerPeones(PUESTOS.map(() => ({ pos: 0, enFinal: false })));
   }
 
