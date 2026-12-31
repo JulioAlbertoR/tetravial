@@ -219,3 +219,10 @@ test("nadie empieza con una ayuda del 50 %: solo se gana en su casilla", () => {
   const { jugadores } = L.crearPartida({ meta: 4, jugadores: [{ nombre: "Ana", nivel: 1 }, { nombre: "Máquina", esMaquina: true, nivel: 2 }] });
   assert.deepEqual(jugadores.map((j) => j.ayudas), [0, 0]);
 });
+
+test("en la casilla del 50 % acertar da una ayuda, no la ficha, y fallar no da nada", () => {
+  const antes = nueva();
+  const acierto = L.anotar(antes, { acierto: true, tipo: "ayuda", tema: "musica" }, ids);
+  assert.deepEqual([acierto.ganadas, L.actual(acierto.partida).fichas, L.actual(acierto.partida).ayudas], [[], [], 1]);
+  assert.equal(L.anotar(antes, { acierto: false, tipo: "ayuda", tema: "musica" }, ids).partida, antes);
+});

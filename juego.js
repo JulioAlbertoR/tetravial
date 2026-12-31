@@ -295,6 +295,11 @@
       comprobar(pendientes[i] && azar >= 0 && azar < 1);
       return { tipo: "doble", tema: pendientes[i], azar, nota: "Vale dos fichas" };
     }
+    if (casilla.tipo === "ayuda") {
+      const i = await sortear(() => puestoAlAzar(pendientes));
+      comprobar(pendientes[i]);
+      return { tipo: "ayuda", tema: pendientes[i], nota: "Si aciertas, ganas un 50 %" };
+    }
     const botin = casilla.tipo === "robo" ? L.robables(partida) : [];
     if (botin.length) {
       const elegida = await elegirTema("¿Qué ficha quieres robar?",
@@ -311,17 +316,14 @@
   /** @returns {Promise<{ acierto: boolean, mensaje: string }>} */
   async function resolverCasilla() {
     const casilla = CASILLAS[L.actual(partida).pos];
-    if (casilla.tipo === "ayuda") {
-      partida = L.cambiar(partida, { ayudas: L.actual(partida).ayudas + 1 });
-      return { acierto: true, mensaje: "Ganas una ayuda para quitar dos respuestas." };
-    }
     const reto = await prepararReto(casilla);
     const acierto = await preguntar(reto.tema, reto.nota);
     Carta.cerrar();
     const resultado = L.anotar(partida, { ...reto, acierto }, IDS, () => reto.azar);
     const rival = partida.jugadores[reto.victima];
     partida = resultado.partida;
-    if (!acierto) return { acierto, mensaje: "Esta vez no hay ficha." };
+    if (!acierto) return { acierto, mensaje: reto.tipo === "ayuda" ? "Esta vez no hay ayuda." : "Esta vez no hay ficha." };
+    if (reto.tipo === "ayuda") return { acierto, mensaje: "Ganas una ayuda para quitar dos respuestas." };
     const nombres = resultado.ganadas.map((t) => temaDe(t).nombre).join(" y ");
     const mensaje = nombres ? `Ficha conseguida: ${nombres}.` : "Correcto. Esa ficha ya la tenías.";
     if (!rival?.enFinal || partida.jugadores[reto.victima].enFinal) return { acierto, mensaje };
@@ -596,7 +598,7 @@
       "Para empezar, cada jugador tira un dado: sale quien saque el número más alto. Si hay empate, los empatados repiten.",
       "Elige si tiras uno o dos dados y mueve el total exacto, hacia el lado que quieras.",
       "Si aciertas la pregunta, ganas la ficha de ese tema y vuelves a tirar, hasta tres veces por turno. Si tiras dos dados y salen iguales, repites aunque falles.",
-      "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas, la guardas hasta que la uses y vuelves a tirar.",
+      "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: te toca una pregunta de un tema que te falta; si aciertas, no ganas la ficha, sino una ayuda que quita dos respuestas y que guardas hasta que la uses.",
       "Al reunir las fichas necesarias vas al centro y en tu próximo turno juegas la final. Gana quien acierte 3 de las 4 preguntas. Si antes te roban una ficha y ya no te llegan, vuelves a tu última casilla.",
       "Para jugar cada uno desde su móvil, pulsa «Jugar online», crea una sala y comparte el enlace. Si alguien se desconecta, la máquina juega por él hasta que vuelva. Da igual que unos usen la aplicación y otros el navegador.",
       `En las partidas online hay ${SEGUNDOS_PARA_TIRAR} segundos para tirar los dados. Si se acaban, pierdes el turno.`,

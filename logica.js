@@ -101,6 +101,7 @@
   function anotar(partida, { acierto, tipo, tema, victima }, temas = [], azar = Math.random) {
     if (!acierto) return { partida, ganadas: [] };
     const jugador = actual(partida);
+    if (tipo === "ayuda") return { partida: cambiar(partida, { ayudas: jugador.ayudas + 1 }), ganadas: [] };
     const primera = faltan(jugador, [tema]);
     const otras = tipo === "doble" ? faltan(jugador, temas).filter((t) => t !== tema) : [];
     const ganadas = [...primera, ...(otras.length ? [alAzar(otras, azar)] : [])];
