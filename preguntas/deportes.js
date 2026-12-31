@@ -99,4 +99,105 @@
 4|¿Qué golfista ganó 18 torneos «major»?|Jack Nicklaus|Tiger Woods|Arnold Palmer|Gary Player
 4|¿Qué tenista ganó los cuatro Grand Slams del año en 1962 y en 1969?|Rod Laver|Ken Rosewall|Roy Emerson|Don Budge
 4|¿Qué piloto ganó cinco mundiales de Fórmula 1 en los años cincuenta?|Juan Manuel Fangio|Alberto Ascari|Stirling Moss|Giuseppe Farina
+1|¿Con qué parte del cuerpo se golpea casi siempre el balón en fútbol?|Con el pie|Con la mano|Con el codo|Con la espalda
+1|¿Qué jugador de fútbol puede coger el balón con las manos en su área?|El portero|El delantero|El defensa|El capitán
+1|¿Qué deporte se juega con raqueta y pelota amarilla?|El tenis|El golf|El balonmano|El rugby
+1|¿Qué deporte de raqueta se juega en una pista con paredes de cristal?|El pádel|El bádminton|El tenis|El tenis de mesa
+1|¿En qué deporte se mete el balón en una canasta?|Baloncesto|Balonmano|Voleibol|Waterpolo
+1|¿Qué deporte se hace en una piscina con distintos estilos?|La natación|La vela|El remo|El surf
+1|¿Qué vehículo usan los ciclistas?|La bicicleta|La moto|El patinete|El kart
+1|¿Qué se pone un ciclista en la cabeza para protegerse?|Un casco|Una boina|Un sombrero|Una visera
+1|¿Qué medalla recibe el primero?|La de oro|La de plata|La de bronce|La de cobre
+1|¿Qué medalla recibe el tercero?|La de bronce|La de plata|La de oro|La de hierro
+1|¿Qué color de tarjeta sirve para avisar a un jugador de fútbol?|Amarilla|Roja|Azul|Verde
+1|¿Qué equipo de fútbol viste de azul y grana?|El FC Barcelona|El Valencia|El Sevilla|El Athletic Club
+1|¿Qué equipo juega en San Mamés?|El Athletic Club|La Real Sociedad|El Alavés|Osasuna
+1|¿Con qué se desliza un esquiador sobre la nieve?|Con esquís|Con patines|Con ruedas|Con aletas
+1|¿En qué juego se da jaque mate?|En ajedrez|En damas|En parchís|En dominó
+1|¿Qué pieza del ajedrez no puedes perder nunca?|El rey|La dama|La torre|El caballo
+1|¿Qué se enciende al empezar unos Juegos Olímpicos?|El pebetero|Una hoguera de playa|Un faro|Una lámpara de aceite
+1|¿Qué se usa para tirar flechas a una diana?|Un arco|Un bate|Una raqueta|Un palo
+1|¿Con qué se golpea la pelota en béisbol?|Con un bate|Con una raqueta|Con un stick|Con el puño
+1|¿Qué objeto se pasan los corredores en una carrera de relevos?|Un testigo|Una antorcha|Un balón|Una cinta
+1|¿Qué lleva puesto un buceador en los pies?|Aletas|Patines|Botas de tacos|Esquís
+1|¿Cómo se llama el lugar donde se derriban bolos con una bola pesada?|Bolera|Billar|Frontón|Velódromo
+1|¿Cómo se llama la persona que hace cumplir las normas en un partido?|Árbitro|Entrenador|Capitán|Utillero
+1|¿Qué animal montan los jinetes en la hípica?|El caballo|El camello|El burro|El toro
+1|¿Qué deporte se practica subiendo paredes con cuerda y arnés?|La escalada|La esgrima|El patinaje|La halterofilia
+2|¿Cuánto mide la vuelta completa a una pista de atletismo al aire libre?|400 metros|200 metros|500 metros|800 metros
+2|¿Cuántos jugadores tiene en pista cada equipo de fútbol sala?|Cinco|Seis|Siete|Cuatro
+2|¿Qué país ha ganado más mundiales de fútbol masculino?|Brasil|Alemania|Italia|Argentina
+2|¿Qué selección ganó el Mundial de Catar 2022?|Argentina|Francia|Croacia|Marruecos
+2|¿Qué selección ganó el Mundial de Rusia 2018?|Francia|Croacia|Bélgica|Alemania
+2|¿Qué futbolista brasileño ganó tres mundiales?|Pelé|Romário|Garrincha|Ronaldo
+2|¿Qué futbolista neerlandés entrenó al Barcelona del «Dream Team»?|Johan Cruyff|Louis van Gaal|Marco van Basten|Ruud Gullit
+2|¿Quién dirigió a España en el Mundial de 2010?|Vicente del Bosque|Luis Aragonés|Luis Enrique|Javier Clemente
+2|¿Quién dirigió a España en la Eurocopa de 2008?|Luis Aragonés|Vicente del Bosque|Iñaki Sáez|José Antonio Camacho
+2|¿Qué española ganó el Balón de Oro en 2021 y 2022?|Alexia Putellas|Aitana Bonmatí|Jenni Hermoso|Irene Paredes
+2|¿En qué equipo de la NBA jugó siempre Kobe Bryant?|Los Angeles Lakers|Boston Celtics|Chicago Bulls|Miami Heat
+2|¿Con qué equipo ganó Michael Jordan seis anillos?|Chicago Bulls|Washington Wizards|Detroit Pistons|New York Knicks
+2|¿Con qué equipo ganó Pau Gasol dos anillos de la NBA?|Los Angeles Lakers|Memphis Grizzlies|Chicago Bulls|San Antonio Spurs
+2|¿Qué jugador de los Warriors es famoso por sus triples?|Stephen Curry|LeBron James|Kevin Garnett|Luka Dončić
+2|¿Qué tenista suizo ganó 20 torneos de Grand Slam?|Roger Federer|Stan Wawrinka|Novak Djokovic|Marc Rosset
+2|¿De qué país es Novak Djokovic?|De Serbia|De Croacia|De Eslovenia|De Bulgaria
+2|¿Qué tenista murciano ganó Wimbledon en 2023 y 2024?|Carlos Alcaraz|Nicolás Almagro|Roberto Bautista|Pablo Carreño
+2|¿Qué hermanas estadounidenses dominaron el tenis en los 2000?|Las Williams|Las Pliskova|Las Navratilova|Las Evert
+2|¿Qué torneo de Grand Slam se juega sobre hierba?|Wimbledon|Roland Garros|Abierto de Australia|Abierto de Estados Unidos
+2|¿En qué ciudad se juega el Abierto de Australia?|Melbourne|Sídney|Brisbane|Perth
+2|¿En qué ciudad suele terminar el Tour de Francia?|En París|En Lyon|En Marsella|En Burdeos
+2|¿Qué color tiene el maillot de líder de La Vuelta?|Rojo|Amarillo|Rosa|Verde
+2|¿Qué arte marcial japonesa practican luchadores muy corpulentos en un círculo?|El sumo|El aikido|El kendo|El judo
+2|¿En qué deporte se usa un stick y un disco sobre hielo?|Hockey sobre hielo|Curling|Lacrosse|Polo
+2|¿En qué deporte se barre el hielo delante de una piedra?|Curling|Luge|Bobsleigh|Skeleton
+2|¿Qué ciudad acogió los Juegos Olímpicos de 2024?|París|Londres|Los Ángeles|Tokio
+3|¿Qué ciudad acogió los Juegos Olímpicos de 2012?|Londres|Pekín|Atenas|Sídney
+3|¿Qué ciudad acogió los Juegos Olímpicos de 2000?|Sídney|Atlanta|Atenas|Seúl
+3|¿Qué ciudad acogió los Juegos Olímpicos de 1988?|Seúl|Moscú|Los Ángeles|Barcelona
+3|¿Qué ciudad acogió los Juegos Olímpicos de 1980?|Moscú|Montreal|Múnich|Roma
+3|¿Qué barón francés impulsó los Juegos Olímpicos modernos?|Pierre de Coubertin|Jules Rimet|Henri Desgrange|Henri Delaunay
+3|¿Qué español presidió el Comité Olímpico Internacional de 1980 a 2001?|Juan Antonio Samaranch|Alejandro Blanco|Carlos Ferrer Salat|Pablo Porta
+3|¿Qué atleta soriano ganó el oro olímpico de 1500 metros en 1992?|Fermín Cacho|Abel Antón|José Luis González|Reyes Estévez
+3|¿Con quién ganó María Pérez el oro en el relevo de marcha de París 2024?|Con Álvaro Martín|Con Miguel Ángel López|Con Diego García|Con Alberto Amezcua
+3|¿Qué nadadora española ganó el oro en 200 metros mariposa en Río 2016?|Mireia Belmonte|Gemma Mengual|Nina Zhivanevskaya|Ona Carbonell
+3|¿Qué ciclista español ganó el Tour en 2007 y 2009?|Alberto Contador|Carlos Sastre|Alejandro Valverde|Óscar Pereiro
+3|¿Qué ciclista segoviano ganó el Tour en 1988?|Pedro Delgado|Luis Ocaña|Federico Martín Bahamontes|Marino Lejarreta
+3|¿Qué esloveno ganó el Tour en 2020, 2021 y 2024?|Tadej Pogačar|Primož Roglič|Matej Mohorič|Jan Polanc
+3|¿A qué ciclista le quitaron siete Tours por dopaje?|Lance Armstrong|Marco Pantani|Jan Ullrich|Floyd Landis
+3|¿Qué piloto español ganó 13 títulos mundiales de motociclismo, o «12 + 1»?|Ángel Nieto|Jorge Martínez Aspar|Sito Pons|Àlex Crivillé
+3|¿Qué piloto italiano ganó nueve mundiales de motociclismo con el 46?|Valentino Rossi|Max Biaggi|Loris Capirossi|Marco Melandri
+3|¿Qué piloto español ganó dos mundiales de rallies?|Carlos Sainz|Dani Sordo|Luis Climent|Jesús Puras
+3|¿Qué piloto brasileño murió en Imola en 1994?|Ayrton Senna|Nelson Piquet|Emerson Fittipaldi|Rubens Barrichello
+3|¿Qué piloto igualó los siete mundiales de Schumacher en 2020?|Lewis Hamilton|Sebastian Vettel|Max Verstappen|Nico Rosberg
+3|¿Qué golfista español ganó el Masters de Augusta en 1980 y 1983?|Severiano Ballesteros|José María Olazábal|Sergio García|Jon Rahm
+3|¿Qué golfista vasco ganó el Masters de Augusta en 2023?|Jon Rahm|Sergio García|José María Olazábal|Miguel Ángel Jiménez
+3|¿Cuántos puntos vale un drop en rugby union?|Tres|Dos|Cinco|Uno
+3|¿Cómo se llama la danza maorí de los All Blacks?|Haka|Hula|Siva|Kapa
+3|¿Cómo se llama en golf hacer un hoyo con un golpe menos del par?|Birdie|Eagle|Bogey|Albatros
+3|¿Cuántos cuadros tiene un tablero de ajedrez?|64|81|100|49
+3|¿Qué ajedrecista noruego fue campeón del mundo de 2013 a 2023?|Magnus Carlsen|Viswanathan Anand|Fabiano Caruana|Ian Nepómniashchi
+4|¿Qué ajedrecista estadounidense venció a Spassky en Reikiavik en 1972?|Bobby Fischer|Samuel Reshevsky|Paul Morphy|Reuben Fine
+4|¿Quién fue el primer campeón mundial oficial de ajedrez, en 1886?|Wilhelm Steinitz|Emanuel Lasker|Adolf Anderssen|Johannes Zukertort
+4|¿Qué campeón de ajedrez conservó el título 27 años?|Emanuel Lasker|Mijaíl Botvínnik|Alexander Alekhine|Anatoli Kárpov
+4|¿Qué país ganó los mundiales de fútbol de 1934 y 1938?|Italia|Uruguay|Alemania|Hungría
+4|¿Quién fue el máximo goleador del Mundial de 1982?|Paolo Rossi|Zico|Karl-Heinz Rummenigge|Zbigniew Boniek
+4|¿Qué checo marcó de penalti suave la final de la Eurocopa de 1976?|Antonín Panenka|Ivo Viktor|Zdeněk Nehoda|Marián Masný
+4|¿Qué jugador marcó el gol de España en la final de la Eurocopa de 1964?|Marcelino|Amancio|Luis Suárez|Chus Pereda
+4|¿Qué equipo ganó la primera Recopa de Europa, en 1961?|La Fiorentina|El Glasgow Rangers|El Atlético de Madrid|El Tottenham
+4|¿Qué equipo escocés ganó la Copa de Europa en 1967?|El Celtic|El Rangers|El Aberdeen|El Dundee United
+4|¿Qué equipo inglés dirigía Brian Clough al ganar dos Copas de Europa?|El Nottingham Forest|El Aston Villa|El Derby County|El Leeds United
+4|¿Qué delantero alemán era apodado «Torpedo»?|Gerd Müller|Uwe Seeler|Karl-Heinz Rummenigge|Jürgen Klinsmann
+4|¿Qué finlandés ganó cinco oros en los Juegos de París 1924?|Paavo Nurmi|Ville Ritola|Hannes Kolehmainen|Lasse Virén
+4|¿Qué atleta neerlandesa ganó cuatro oros en Londres 1948?|Fanny Blankers-Koen|Dafne Schippers|Babe Didrikson|Irena Szewińska
+4|¿Qué velocista estadounidense ganó tres oros en Roma 1960 tras sufrir polio?|Wilma Rudolph|Wyomia Tyus|Florence Griffith|Evelyn Ashford
+4|¿Qué atleta tiene desde 1988 el récord femenino de 100 metros?|Florence Griffith|Marion Jones|Carmelita Jeter|Marlies Göhr
+4|¿Cuánto saltó Mike Powell en longitud en Tokio 1991?|8,95 metros|8,87 metros|8,90 metros|9,01 metros
+4|¿A qué distancia saltó Jonathan Edwards en triple salto en 1995?|18,29 metros|17,97 metros|18,09 metros|18,55 metros
+4|¿Qué atleta ganó cuatro oros olímpicos seguidos en longitud?|Carl Lewis|Ralph Boston|Jesse Owens|Iván Pedroso
+4|¿Qué discóbolo ganó cuatro oros olímpicos seguidos entre 1956 y 1968?|Al Oerter|Jay Silvester|Ludvík Daněk|Adolfo Consolini
+4|¿Qué nadador ganó siete oros en Múnich 1972?|Mark Spitz|Matt Biondi|Johnny Weissmuller|Roland Matthes
+4|¿Qué nadador olímpico interpretó a Tarzán en el cine?|Johnny Weissmuller|Mark Spitz|Duke Kahanamoku|Alberto Zorrilla
+4|¿Qué ciclista francés ganó cinco Tours entre 1978 y 1985?|Bernard Hinault|Jacques Anquetil|Laurent Fignon|Raymond Poulidor
+4|¿Por cuántos segundos ganó Greg LeMond el Tour de 1989?|Por 8|Por 1|Por 23|Por 58
+4|¿Qué español ganó el Tour de 1973?|Luis Ocaña|José Manuel Fuente|Julio Jiménez|Federico Martín Bahamontes
+4|¿Qué boxeador se retiró campeón de los pesos pesados con 49 victorias y ninguna derrota?|Rocky Marciano|Joe Frazier|Joe Louis|Sonny Liston
 `;

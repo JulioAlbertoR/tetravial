@@ -99,4 +99,104 @@
 4|¿Qué queso suizo se funde y se rasca sobre patatas?|El raclette|El sbrinz|El Emmental|El tête de moine
 4|¿Qué vino fortificado se elabora en el valle portugués del Duero?|El oporto|El madeira|El marsala|El vinho verde
 4|¿Qué cocinera logró tres estrellas Michelin con el restaurante Sant Pau?|Carme Ruscalleda|Elena Arzak|Susi Díaz|Begoña Rodrigo
+1|¿De qué está hecha la tortilla francesa?|De huevo|De patata|De maíz|De queso
+1|¿Qué fruta es amarilla y muy ácida?|El limón|La fresa|La sandía|La ciruela
+1|¿Qué fruta roja por dentro tiene pepitas negras y mucha agua?|La sandía|La manzana|El kiwi|La papaya
+1|¿De qué tubérculo se hacen las patatas fritas?|De la patata|De la yuca|Del boniato|De la remolacha
+1|¿Qué se bebe de una vaca?|La leche|El zumo|La miel|El caldo
+1|¿Qué lleva siempre un bocadillo?|Pan|Arroz|Pasta|Gelatina
+1|¿Qué alimento se hace batiendo nata hasta que se separa la grasa?|La mantequilla|El yogur|El requesón|El flan
+1|¿Qué bebida se hace con hojas secas en agua caliente?|El té|El café|La horchata|El mosto
+1|¿Qué bebida se hace con granos tostados y molidos?|El café|El té|La manzanilla|La sidra
+1|¿Qué pescado enlatado se usa mucho en ensaladas y bocadillos?|El atún|La merluza|El lenguado|El rape
+1|¿Qué verdura naranja les gusta a los conejos de los dibujos?|La zanahoria|La calabaza|El pimiento|El boniato
+1|¿Qué verdura parece un arbolito verde?|El brócoli|La lechuga|El calabacín|El pepino
+1|¿Qué salsa roja se pone a las patatas y hamburguesas?|El kétchup|La mostaza|El alioli|El pesto
+1|¿Qué salsa lleva sobre todo ajo y aceite?|El alioli|El kétchup|La bechamel|La barbacoa
+1|¿Qué dulce redondo con agujero se cubre a menudo de chocolate?|El dónut|El churro|La torrija|El polvorón
+1|¿Qué dulce se come en España el día de Reyes?|El roscón|El turrón|Los buñuelos|La mona
+1|¿Qué dulce hecho con pan, leche y huevo es típico de Semana Santa?|Las torrijas|Los polvorones|El roscón|Los huesos de santo
+1|¿Qué postre frío se come en cucurucho?|El helado|El flan|La natilla|El bizcocho
+1|¿Qué especia blanca se echa a casi todas las comidas?|La sal|El azúcar glas|La harina|El bicarbonato
+1|¿Qué comida italiana puede ser espagueti, macarrón o lazo?|La pasta|La pizza|El risotto|La polenta
+1|¿Con qué cubiertos se come el sushi tradicionalmente, si no es con la mano?|Con palillos|Con cuchara|Con tenedor|Con cuchillo
+1|¿Qué fruta se usa para hacer sidra?|La manzana|La uva|La pera|La naranja
+1|¿Qué marisco tiene dos pinzas grandes?|El bogavante|El mejillón|La almeja|El calamar
+1|¿Qué molusco se abre y puede tener una perla?|La ostra|El pulpo|El caracol|La sepia
+1|¿Qué bebida fría y blanca típica de Valencia se hace con chufas?|La horchata|El granizado|El mosto|La leche merengada
+2|¿Qué dulce se moja en la horchata?|El fartón|El sobao|La magdalena|El barquillo
+2|¿De qué comunidad son típicos los sobaos pasiegos?|De Cantabria|De Asturias|De Aragón|De Murcia
+2|¿De qué isla es típica la ensaimada?|De Mallorca|De Tenerife|De Ibiza|De La Palma
+2|¿De qué ciudad es típico el mazapán más famoso de España?|De Toledo|De Cuenca|De Segovia|De Ávila
+2|¿De qué ciudad es típico el cochinillo asado?|De Segovia|De Cádiz|De Lugo|De Huelva
+2|¿Qué ciudad es famosa por sus yemas de Santa Teresa?|Ávila|Salamanca|Soria|Palencia
+2|¿Con qué masa se hacen las empanadillas argentinas de carne?|Con masa de harina de trigo|Con masa de arroz|Con masa de garbanzo|Con masa de yuca
+2|¿Cómo se llama en Argentina la parrillada de carne?|Asado|Curanto|Pachamanca|Barbacoa coreana
+2|¿Qué salsa argentina lleva perejil, ajo, orégano y aceite?|El chimichurri|El pebre|El guasacaca|El mojo
+2|¿Qué dulce argentino se hace cociendo leche con azúcar?|El dulce de leche|El dulce de membrillo|La cajeta de cabra|El arequipe de coco
+2|¿De qué país son típicas las arepas, junto con Colombia?|De Venezuela|De Chile|De Paraguay|De Bolivia
+2|¿Con qué grano se hacen las tortillas mexicanas tradicionales?|Con maíz|Con arroz|Con cebada|Con centeno
+2|¿De qué país es típico el «fish and chips»?|Del Reino Unido|De Alemania|De Noruega|De Francia
+2|¿De qué país es típica la «fondue» de queso?|De Suiza|De Italia|De Bélgica|De Austria
+2|¿De qué país son típicos los gofres?|De Bélgica|De Suiza|De Portugal|De Grecia
+2|¿De qué país es típico el «bacalhau à Brás»?|De Portugal|De Noruega|De Brasil|De España
+2|¿Qué queso griego se pone en las ensaladas?|El feta|El halloumi|El gouda|El brie
+2|¿Qué queso duro se ralla sobre la pasta?|El parmesano|El brie|El camembert|El feta
+2|¿Qué queso suizo es famoso por sus agujeros?|El emmental|El gruyer|El tilsit|El sbrinz
+2|¿Qué salsa griega lleva yogur y pepino?|El tzatziki|El hummus|El tahini|El pesto
+2|¿Con qué legumbre se hace el falafel?|Con garbanzos|Con lentejas|Con guisantes|Con alubias rojas
+2|¿Qué pasta rellena tiene forma de cuadrado?|Los raviolis|Los espaguetis|Los fusilli|Los penne
+2|¿Con qué se elabora la polenta?|Con harina de maíz|Con harina de trigo|Con arroz|Con patata
+2|¿De qué están hechos los ñoquis más comunes?|De patata|De arroz|De maíz|De garbanzo
+2|¿Qué sopa japonesa de fideos lleva caldo, huevo y carne?|El ramen|El miso|El gazpacho|El pho
+3|¿De qué país es típica la sopa «pho»?|De Vietnam|De Tailandia|De Japón|De Camboya
+3|¿De qué país es típico el «pad thai»?|De Tailandia|De Vietnam|De Filipinas|De Malasia
+3|¿De qué país es típico el «nasi goreng»?|De Indonesia|De la India|De Japón|De Nepal
+3|¿De qué país es típico el «bibimbap»?|De Corea|De China|De Japón|De Mongolia
+3|¿De qué país es típico el «smörgåsbord»?|De Suecia|De Alemania|De Islandia|De Países Bajos
+3|¿De qué país es típico el «haggis»?|De Escocia|De Irlanda|De Gales|De Dinamarca
+3|¿De qué país son típicos los «pierogi»?|De Polonia|De Hungría|De Italia|De Grecia
+3|¿De qué país es típica la «poutine», patatas con salsa y queso?|De Canadá|De Francia|De Bélgica|De Estados Unidos
+3|¿Qué plato chileno se cocina con piedras calientes en un hoyo?|El curanto|La cazuela|El pastel de choclo|El charquicán
+3|¿Qué carne lleva el «lomo saltado» peruano?|Ternera|Cerdo|Cordero|Pollo
+3|¿Qué guiso marroquí toma el nombre de la vasija de barro?|El tajín|La harira|La pastela|El cuscús
+3|¿Qué pasta se hace con semillas de sésamo?|El tahini|El harissa|El miso|El garum
+3|¿Qué mezcla de especias india significa «mezcla caliente»?|Garam masala|Ras el hanout|Za’atar|Baharat
+3|¿Qué especia da el color amarillo al curri?|La cúrcuma|El comino|El clavo|El cardamomo
+3|¿De qué planta sale el pimentón?|Del pimiento|Del tomate|De la remolacha|Del clavel
+3|¿Qué comarca extremeña da nombre a un pimentón con denominación de origen?|La Vera|Las Hurdes|La Siberia|La Serena
+3|¿Cómo se llama también el turrón de Jijona?|Turrón blando|Turrón duro|Guirlache|Turrón de yema
+3|¿Qué es un «sofrito»?|Verduras cocinadas despacio en aceite|Un tipo de pan|Carne cruda aliñada|Un licor
+3|¿Qué es «escaldar» un alimento?|Meterlo un momento en agua hirviendo|Congelarlo|Freírlo dos veces|Cubrirlo de sal
+3|¿Qué es cocinar «al baño María»?|Calentar dentro de otro recipiente con agua|Freír en mucho aceite|Asar sobre brasas|Cocer al vacío
+3|¿Qué lleva un «carpaccio»?|Carne o pescado crudo en láminas finas|Pasta rellena|Verdura frita|Arroz con leche
+3|¿Qué fruto seco lleva la salsa «satay»?|Cacahuete|Avellana|Nuez|Pistacho
+3|¿Con qué se rellena un «baklava»?|Con frutos secos|Con carne|Con crema de limón|Con queso azul
+3|¿Qué bebida japonesa se hace fermentando arroz?|El sake|El soju|El shochu de patata|El té matcha
+3|¿Con qué se aromatiza la ginebra?|Con bayas de enebro|Con anís|Con regaliz|Con canela
+4|¿Con qué se hace el «hákarl» islandés?|Con tiburón fermentado|Con cordero ahumado|Con arenque frito|Con foca seca
+4|¿Con qué pescado se hace el «surströmming» sueco?|Con arenque|Con bacalao|Con salmón|Con anguila
+4|¿Qué salsa de pescado fermentado usaban los romanos?|El garum|El nuoc mam|El defrutum|El mulsum
+4|¿A qué gastrónomo romano se atribuye el recetario «De re coquinaria»?|A Apicio|A Lúculo|A Columela|A Petronio
+4|¿Qué cocinero francés escribió «Le Guide culinaire» en 1903?|Auguste Escoffier|Antonin Carême|Paul Bocuse|François Vatel
+4|¿Qué cocinero fue llamado «rey de los cocineros y cocinero de reyes»?|Antonin Carême|Auguste Escoffier|Fernand Point|Joël Robuchon
+4|¿Quién fue uno de los padres de la «nouvelle cuisine» en Lyon?|Paul Bocuse|Auguste Escoffier|Alain Ducasse|Marc Veyrat
+4|¿Qué científico acuñó con Nicholas Kurti la «gastronomía molecular»?|Hervé This|Harold McGee|Heston Blumenthal|Louis-Camille Maillard
+4|¿Qué químico japonés identificó el sabor umami en 1908?|Kikunae Ikeda|Umetaro Suzuki|Jokichi Takamine|Shintaro Kodama
+4|¿Qué compuesto se asocia al sabor umami?|El glutamato|El benzoato|El sorbitol|El tanino
+4|¿De qué se extrae el agar-agar?|De algas rojas|De huesos de ternera|De piel de manzana|De setas
+4|¿Qué sal se mezcla con alginato para hacer «esferificaciones»?|Sal de calcio|Sal de potasio|Sal de magnesio|Sal de litio
+4|¿Qué bacteria se usa junto a «Streptococcus thermophilus» para hacer yogur?|Lactobacillus bulgaricus|Escherichia coli|Acetobacter aceti|Bacillus subtilis
+4|¿Qué enzima del cuajo coagula la leche?|La quimosina|La amilasa|La lactasa|La papaína
+4|¿Qué hongo se usa en el queso roquefort?|Penicillium roqueforti|Penicillium camemberti|Aspergillus oryzae|Botrytis cinerea
+4|¿Qué hongo produce la «podredumbre noble» de algunos vinos dulces?|Botrytis cinerea|Aspergillus niger|Penicillium expansum|Oídio
+4|¿Qué insecto arrasó los viñedos europeos en el siglo XIX?|La filoxera|La langosta|El picudo rojo|La polilla del racimo
+4|¿Qué uva blanca es la principal del jerez fino?|La palomino|La verdejo|La airén|La macabeo
+4|¿Qué uva blanca es la reina de Rueda?|La verdejo|La godello|La albillo|La palomino
+4|¿Qué uva da los tintos de El Bierzo?|La mencía|La monastrell|La bobal|La prieto picudo
+4|¿Qué tres uvas forman la mezcla clásica del cava?|Macabeo, xarel·lo y parellada|Verdejo, viura y sauvignon|Albariño, godello y treixadura|Airén, palomino y malvasía
+4|¿Qué uva blanca se usa en el champán junto a pinot noir y meunier?|Chardonnay|Riesling|Sémillon|Viognier
+4|¿Qué queso extremeño se cuaja con flor de cardo y queda cremoso?|La torta del Casar|El idiazábal|El zamorano|El tetilla
+4|¿Qué queso vasco y navarro de oveja latxa suele ahumarse?|El idiazábal|El roncal|El manchego|El mahón
+4|¿Qué corte es el «chateaubriand»?|El centro del solomillo|La falda|El rabo|La carrillera
 `;

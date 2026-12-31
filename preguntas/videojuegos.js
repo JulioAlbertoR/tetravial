@@ -99,4 +99,104 @@
 4|¿Qué número tiene Mew en la Pokédex nacional?|151|150|149|152
 4|¿Cómo se llama la inteligencia artificial de «System Shock»?|SHODAN|GLaDOS|EDI|Cortana
 4|¿Qué estudio creó «Disco Elysium»?|ZA/UM|Obsidian|Larian Studios|Supergiant Games
+1|¿Qué recoge Mario al golpear los bloques?|Monedas|Llaves|Peces|Cartas
+1|¿Qué hace crecer a Mario?|Un champiñón|Una estrella|Una manzana|Un plátano
+1|¿De qué color es la gorra de Luigi?|Verde|Roja|Azul|Amarilla
+1|¿Qué empresa creó a Mario?|Nintendo|Sega|Sony|Microsoft
+1|¿Qué empresa creó a Sonic?|Sega|Nintendo|Capcom|Namco
+1|¿De qué color es Sonic?|Azul|Rojo|Verde|Amarillo
+1|¿Qué persigue a Pac-Man por el laberinto?|Fantasmas|Zombis|Gatos|Robots
+1|¿Qué forma tienen casi todos los objetos en «Minecraft»?|De cubo|De esfera|De pirámide|De cilindro
+1|¿Qué herramienta usas en «Minecraft» para picar piedra?|Un pico|Una pala|Una azada|Unas tijeras
+1|¿Qué fabrica Steve con madera para hacer objetos más complejos?|Una mesa de trabajo|Un horno solar|Una lavadora|Un telar eléctrico
+1|¿Qué Pokémon inicial es una tortuga de agua?|Squirtle|Bulbasaur|Charmander|Pidgey
+1|¿Qué Pokémon inicial es de planta en la primera generación?|Bulbasaur|Squirtle|Charmander|Oddish
+1|¿Qué deporte se juega en «NBA 2K»?|Baloncesto|Fútbol|Tenis|Béisbol
+1|¿Qué deporte imita «Pro Evolution Soccer»?|Fútbol|Rugby|Hockey|Golf
+1|¿Qué se conduce en «Gran Turismo»?|Coches|Aviones|Barcos|Trenes
+1|¿Con qué aparato se maneja un juego en una consola?|Con un mando|Con un volante siempre|Con un micrófono|Con una impresora
+1|¿Qué forma NO aparece en los botones clásicos de PlayStation?|Estrella|Triángulo|Círculo|Cuadrado
+1|¿Qué consola de Nintendo se usa en la tele y también como portátil?|Switch|Wii|GameCube|Nintendo 64
+1|¿Qué juego de móvil consiste en juntar caramelos?|Candy Crush|Clash Royale|Temple Run|Subway Surfers
+1|¿Qué hacen los tripulantes en la nave de «Among Us»?|Tareas|Carreras|Comidas|Castillos
+1|¿Qué cae del cielo en «Tetris»?|Piezas de cuatro cuadros|Bombas|Frutas|Estrellas
+1|¿Qué personaje de Nintendo es un gorila con corbata?|Donkey Kong|Wario|Kirby|Yoshi
+1|¿De qué color es Kirby?|Rosa|Azul|Verde|Naranja
+1|¿Qué hace Kirby para copiar poderes?|Aspira a sus enemigos|Los pisa|Les canta|Les lanza flechas
+1|¿Qué se alarga cada vez que come en un clásico juego de los móviles Nokia?|Una serpiente|Un gusano de seda|Un tren|Un dragón
+2|¿Qué personaje es el rival avaricioso de Mario, con una W en la gorra?|Wario|Bowser|Toad|Waluigi
+2|¿Cómo se llama el zorro amigo de Sonic?|Tails|Knuckles|Shadow|Silver
+2|¿Qué animal es Knuckles?|Un equidna|Un erizo|Un zorro|Un topo
+2|¿Qué empresa creó «Street Fighter»?|Capcom|SNK|Namco|Konami
+2|¿Qué empresa creó «Final Fantasy»?|Square|Enix|Konami|Capcom
+2|¿Qué empresa creó «Metal Gear»?|Konami|Capcom|Square|Namco
+2|¿Qué estudio creó «Grand Theft Auto V»?|Rockstar North|Naughty Dog|Bethesda|Ubisoft Montreal
+2|¿Qué estudio creó «The Last of Us»?|Naughty Dog|Insomniac|Santa Monica Studio|Guerrilla Games
+2|¿Cómo se llama el cazatesoros de «Uncharted»?|Nathan Drake|Joel Miller|Adam Jensen|Marcus Fenix
+2|¿Quién protagoniza «Horizon Zero Dawn»?|Aloy|Ellie|Senua|Bayonetta
+2|¿Cómo se llama el forajido protagonista de «Red Dead Redemption 2»?|Arthur Morgan|John Marston|Dutch van der Linde|Micah Bell
+2|¿Qué empresa creó «League of Legends»?|Riot Games|Valve|Blizzard|Epic Games
+2|¿Qué empresa creó «Counter-Strike» como producto comercial?|Valve|Activision|EA|Ubisoft
+2|¿Qué empresa creó «Overwatch»?|Blizzard|Riot Games|Valve|Bungie
+2|¿Qué empresa publica «Call of Duty»?|Activision|EA|Ubisoft|Take-Two
+2|¿Qué empresa publica «Assassin’s Creed»?|Ubisoft|EA|Activision|Capcom
+2|¿Quién creó «Minecraft»?|Markus Persson, «Notch»|Gabe Newell|Tim Sweeney|Eric Barone
+2|¿Qué empresa compró Mojang en 2014?|Microsoft|Sony|Google|Nintendo
+2|¿Cómo se llama el dragón final de «Minecraft»?|El dragón del End|Alduin|Ridley|Spyro
+2|¿Qué dragón morado protagoniza una saga de plataformas?|Spyro|Crash|Ridley|Yoshi
+2|¿Con qué nombre salió la NES en Japón?|Famicom|Master System|PC Engine|Saturn
+2|¿Qué consola portátil de Nintendo tenía dos pantallas y lápiz?|Nintendo DS|Game Boy Advance|Virtual Boy|Game Boy Color
+2|¿Cuál es la consola de sobremesa más vendida de la historia?|PlayStation 2|Wii|PlayStation 4|Xbox 360
+2|¿Qué accesorio de Xbox detectaba el cuerpo sin mando?|Kinect|EyeToy|Power Glove|Joy-Con
+2|¿Qué juego de ritmo se tocaba con una guitarra de plástico?|Guitar Hero|Just Dance|SingStar|Beatmania
+3|¿Cómo se llama la espada legendaria de Link?|La Espada Maestra|Excalibur|Ragnell|Masamune
+3|¿Quién es el villano habitual de «The Legend of Zelda»?|Ganon|Bowser|Vaati|Zant
+3|¿Cómo se llama el protagonista de «Final Fantasy VII»?|Cloud Strife|Squall Leonhart|Tidus|Zidane Tribal
+3|¿Quién protagoniza «Final Fantasy X»?|Tidus|Cloud Strife|Noctis|Vaan
+3|¿Cómo se llama la megacorporación de «Resident Evil»?|Umbrella|Shinra|Abstergo|Aperture
+3|¿Qué empresa ficticia controla Midgar en «Final Fantasy VII»?|Shinra|Umbrella|Arasaka|Weyland
+3|¿Quién es el policía novato de «Resident Evil 2»?|Leon S. Kennedy|Chris Redfield|Barry Burton|Carlos Oliveira
+3|¿Qué nombre en clave tiene el protagonista de «Metal Gear Solid»?|Solid Snake|Big Boss|Raiden|Gray Fox
+3|¿Cómo se llama la ciudad voladora de «BioShock Infinite»?|Columbia|Rapture|Dunwall|Zaun
+3|¿En qué ciudad transcurre «Cyberpunk 2077»?|Night City|Neo Tokio|Los Santos|City 17
+3|¿En qué ciudad transcurre «Half-Life 2»?|City 17|Night City|Black Mesa|Ravenholm
+3|¿Quién creó «Stardew Valley» casi en solitario?|Eric Barone|Toby Fox|Lucas Pope|Jonathan Blow
+3|¿Quién creó «Papers, Please»?|Lucas Pope|Jonathan Blow|Eric Barone|Derek Yu
+3|¿Qué estudio creó «Hollow Knight»?|Team Cherry|Supergiant Games|Playdead|Moon Studios
+3|¿Qué estudio creó «Hades»?|Supergiant Games|Team Cherry|Motion Twin|Klei
+3|¿Qué estudio danés creó «Limbo» e «Inside»?|Playdead|IO Interactive|Remedy|Tarsier
+3|¿Qué estudio sueco creó «It Takes Two»?|Hazelight|DICE|Mojang|Paradox
+3|¿Qué estudio español creó «GRIS»?|Nomada Studio|Tequila Works|The Game Kitchen|Novarama
+3|¿Qué estudio madrileño creó «RiME»?|Tequila Works|Nomada Studio|MercurySteam|Pyro Studios
+3|¿Qué juego ganó el premio a juego del año en The Game Awards 2022?|Elden Ring|God of War Ragnarök|Horizon Forbidden West|Stray
+3|¿Qué juego ganó el premio a juego del año en The Game Awards 2023?|Baldur’s Gate 3|Alan Wake 2|Resident Evil 4|Tears of the Kingdom
+3|¿Qué frascos se rellenan en las hogueras de «Dark Souls»?|Los de Estus|Los de éter|Los de maná|Los de vitalidad
+3|¿Qué saga táctica de Nintendo protagonizan Marth, Ike o Lucina?|Fire Emblem|Advance Wars|Xenoblade|Golden Sun
+3|¿Cómo se llama el protagonista de «Persona 5» en su alias de ladrón?|Joker|Skull|Fox|Queen
+3|¿Qué asesino calvo protagoniza «Hitman»?|El Agente 47|El Agente 007|Sam Fisher|Max Payne
+4|¿Qué consola portátil de Atari de 1989 tenía pantalla en color?|Lynx|Jaguar|Game Gear|Nomad
+4|¿Qué consola en rojo y negro lanzó Nintendo en 1995?|Virtual Boy|Game Boy Pocket|64DD|Satellaview
+4|¿Cómo se llamó la Mega Drive en Estados Unidos?|Genesis|Master System|Saturn|Nomad
+4|¿Cómo se llamó la PC Engine fuera de Japón?|TurboGrafx-16|Neo Geo|Intellivision|ColecoVision
+4|¿Qué empresa fabricó la consola Intellivision?|Mattel|Coleco|Atari|Bandai
+4|¿Qué empresa fabricó la consola Neo Geo?|SNK|NEC|Capcom|Data East
+4|¿Quién fundó Atari junto a Ted Dabney?|Nolan Bushnell|Al Alcorn|Trip Hawkins|Jack Tramiel
+4|¿Quién fundó Electronic Arts?|Trip Hawkins|Nolan Bushnell|Bobby Kotick|David Crane
+4|¿Qué estudio fundaron programadores que se fueron de Atari en 1979?|Activision|Electronic Arts|Accolade|Infocom
+4|¿Quién creó «Pitfall!»?|David Crane|Warren Robinett|Howard Scott Warshaw|Al Alcorn
+4|¿Quién escondió su nombre en «Adventure», de Atari?|Warren Robinett|David Crane|Rob Fulop|Carol Shaw
+4|¿Qué diseñadora creó «River Raid»?|Carol Shaw|Roberta Williams|Brenda Romero|Dona Bailey
+4|¿Qué diseñadora creó la saga «King’s Quest»?|Roberta Williams|Carol Shaw|Jane Jensen|Amy Hennig
+4|¿Quién escribió «Gabriel Knight»?|Jane Jensen|Roberta Williams|Amy Hennig|Rhianna Pratchett
+4|¿Quién creó «Prince of Persia» en 1989?|Jordan Mechner|Éric Chahi|Paul Cuisset|Raphaël Colantonio
+4|¿Quién creó «Another World»?|Éric Chahi|Jordan Mechner|Michel Ancel|Frédérick Raynal
+4|¿Quién creó «Alone in the Dark» en 1992?|Frédérick Raynal|Éric Chahi|Shinji Mikami|Michel Ancel
+4|¿Quién creó «Rayman»?|Michel Ancel|Éric Chahi|Frédérick Raynal|David Cage
+4|¿Quién dirigió el primer «Resident Evil»?|Shinji Mikami|Hideki Kamiya|Tokuro Fujiwara|Keiichiro Toyama
+4|¿Quién dirigió el primer «Silent Hill»?|Keiichiro Toyama|Akira Yamaoka|Shinji Mikami|Masahiro Ito
+4|¿Quién creó «Pokémon»?|Satoshi Tajiri|Ken Sugimori|Junichi Masuda|Tsunekazu Ishihara
+4|¿Quién creó la serie «Dragon Quest»?|Yuji Horii|Hironobu Sakaguchi|Koichi Sugiyama|Akira Toriyama
+4|¿Quién creó la serie «Final Fantasy»?|Hironobu Sakaguchi|Yuji Horii|Tetsuya Nomura|Yoshinori Kitase
+4|¿Quién creó «EarthBound»?|Shigesato Itoi|Satoru Iwata|Masahiro Sakurai|Yoshio Sakamoto
+4|¿Quién creó a Kirby?|Masahiro Sakurai|Satoru Iwata|Shigesato Itoi|Takashi Tezuka
 `;

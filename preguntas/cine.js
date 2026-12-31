@@ -99,4 +99,104 @@
 4|¿Quién compuso la música de «Vértigo»?|Bernard Herrmann|Max Steiner|Miklós Rózsa|Dimitri Tiomkin
 4|¿En qué ciudad transcurre la serie «The Wire»?|Baltimore|Chicago|Detroit|Filadelfia
 4|¿Quién rodó «Viaje a la Luna» en 1902?|Georges Méliès|Louis Lumière|Segundo de Chomón|Edwin S. Porter
+1|¿Qué superhéroe viste de murciélago?|Batman|Superman|Flash|Aquaman
+1|¿De qué planeta viene Superman?|De Krypton|De Marte|De Tatooine|De Asgard
+1|¿Cómo se llama el elefante volador de Disney?|Dumbo|Bambi|Baloo|Simba
+1|¿Qué ratón es el símbolo de Disney?|Mickey Mouse|Jerry|Stuart Little|Speedy Gonzales
+1|¿Quién vive en una piña debajo del mar?|Bob Esponja|Patricio|Nemo|La Sirenita
+1|¿Cómo se llama el perro que resuelve misterios con Shaggy?|Scooby-Doo|Pluto|Snoopy|Pongo
+1|¿Qué gato persigue siempre al ratón Jerry?|Tom|Garfield|Silvestre|Félix
+1|¿Cuántos enanitos acompañan a Blancanieves?|Siete|Cinco|Seis|Doce
+1|¿Qué pierde Cenicienta al salir del baile?|Un zapato|Un anillo|Un collar|Un guante
+1|¿Cómo se llama la hermana de Elsa en «Frozen»?|Anna|Rapunzel|Ariel|Mérida
+1|¿Qué coche rojo protagoniza «Cars»?|Rayo McQueen|Mate|Herbie|Kitt
+1|¿De qué color son los Pitufos?|Azules|Verdes|Amarillos|Rojos
+1|¿De qué color son los Minions?|Amarillos|Azules|Verdes|Naranjas
+1|¿Qué animal es King Kong?|Un gorila|Un oso|Un león|Un lagarto
+1|¿Qué enemigo de Batman va maquillado de payaso?|El Joker|El Pingüino|Dos Caras|Enigma
+1|¿Cómo se llama el mago que dirige Hogwarts en Harry Potter?|Dumbledore|Gandalf|Merlín|Snape
+1|¿Qué usa Harry Potter para hacer magia?|Una varita|Un anillo|Un martillo|Una lámpara
+1|¿Qué arma llevan los Jedi?|Una espada láser|Un arco|Un látigo|Una lanza
+1|¿Cómo se llama el padre de Bart Simpson?|Homer|Ned|Moe|Abraham
+1|¿En qué ciudad viven los Simpson?|En Springfield|En Quahog|En South Park|En Gotham
+1|¿Qué exploradora de dibujos viaja con un mono llamado Botas?|Dora|Heidi|Marsha|Candy
+1|¿Qué cerdita de dibujos salta en charcos de barro?|Peppa Pig|Babe|Miss Piggy|Petunia
+1|¿Qué robot limpia la Tierra en una película de Pixar?|WALL-E|R2-D2|Bender|Baymax
+1|¿Qué lleva atado la casa que vuela en «Up»?|Globos|Pájaros|Hélices|Cohetes
+1|¿Quién es el mejor amigo de Shrek?|Asno|Pinocho|El Gato con Botas|Lord Farquaad
+2|¿Qué actor interpretó a Harry Potter en el cine?|Daniel Radcliffe|Rupert Grint|Elijah Wood|Tom Felton
+2|¿Qué actriz interpretó a Hermione?|Emma Watson|Emma Stone|Emma Thompson|Keira Knightley
+2|¿Quién interpretó a Neo en «Matrix»?|Keanu Reeves|Brad Pitt|Tom Cruise|Will Smith
+2|¿Quién protagoniza la saga «Misión: Imposible»?|Tom Cruise|Matt Damon|Daniel Craig|Bruce Willis
+2|¿Qué actor es John McClane en «La jungla de cristal»?|Bruce Willis|Mel Gibson|Sylvester Stallone|Kurt Russell
+2|¿Qué actor escribió y protagonizó «Rocky»?|Sylvester Stallone|Robert De Niro|Al Pacino|Burt Young
+2|¿Qué actor interpreta a Lobezno en el cine?|Hugh Jackman|Chris Hemsworth|Ryan Reynolds|Christian Bale
+2|¿Qué actor interpreta a Thor en Marvel?|Chris Hemsworth|Chris Evans|Chris Pratt|Tom Hiddleston
+2|¿Quién dirigió «Barbie», de 2023?|Greta Gerwig|Sofia Coppola|Patty Jenkins|Chloé Zhao
+2|¿Quién dirigió «Oppenheimer»?|Christopher Nolan|Denis Villeneuve|Ridley Scott|David Fincher
+2|¿Quién protagonizó «Titanic» junto a Kate Winslet?|Leonardo DiCaprio|Brad Pitt|Matt Damon|Johnny Depp
+2|¿Qué coche es la máquina del tiempo de «Regreso al futuro»?|Un DeLorean|Un Mustang|Un Cadillac|Un Aston Martin
+2|¿Quién interpreta a Marty McFly?|Michael J. Fox|Matthew Broderick|Christopher Lloyd|Corey Feldman
+2|¿Qué estudio de animación japonés fundó Miyazaki con otros?|Studio Ghibli|Toei|Madhouse|Gainax
+2|¿Qué serie sigue a un grupo de científicos y a su vecina Penny?|The Big Bang Theory|Friends|Cómo conocí a vuestra madre|Modern Family
+2|¿Cómo se llama la cafetería de «Friends»?|Central Perk|MacLaren’s|Monk’s|Luke’s
+2|¿Qué médico cojo y cascarrabias protagoniza una serie?|House|Shepherd|Doogie Howser|Carter
+2|¿Qué familia gobierna Invernalia en «Juego de tronos»?|Los Stark|Los Lannister|Los Baratheon|Los Greyjoy
+2|¿Quién dirigió la primera entrega de «El padrino»?|Francis Ford Coppola|Martin Scorsese|Brian De Palma|Sergio Leone
+2|¿Qué actor cómico inglés creó a Mr. Bean?|Rowan Atkinson|Hugh Laurie|John Cleese|Ricky Gervais
+2|¿Qué personaje mudo con bombín y bastón creó Chaplin?|Charlot|Cantinflas|Buster|Harold
+2|¿Qué actor cómico mexicano fue Cantinflas?|Mario Moreno|Germán Valdés|Roberto Gómez Bolaños|Pedro Infante
+2|¿Qué serie mexicana transcurre en una vecindad con un niño en un barril?|El Chavo del 8|El Chapulín Colorado|Rebelde|Cachún cachún ra ra
+2|¿Qué serie española sigue a la familia Alcántara?|Cuéntame cómo pasó|Los Serrano|Médico de familia|Farmacia de guardia
+2|¿Quién dirigió «El laberinto del fauno»?|Guillermo del Toro|Alfonso Cuarón|Alejandro G. Iñárritu|J. A. Bayona
+3|¿Quién dirigió «Gravity» y «Roma»?|Alfonso Cuarón|Guillermo del Toro|Alejandro G. Iñárritu|Carlos Reygadas
+3|¿Quién dirigió «Birdman» y «El renacido»?|Alejandro G. Iñárritu|Alfonso Cuarón|Darren Aronofsky|Terrence Malick
+3|¿Quién dirigió «Lo imposible» y «La sociedad de la nieve»?|J. A. Bayona|Rodrigo Cortés|Alejandro Amenábar|Daniel Monzón
+3|¿Quién dirigió «Tesis» y «Los otros»?|Alejandro Amenábar|Jaume Balagueró|Álex de la Iglesia|Julio Medem
+3|¿Quién dirigió «El día de la bestia»?|Álex de la Iglesia|Santiago Segura|Juanma Bajo Ulloa|Enrique Urbizu
+3|¿Quién dirigió «Los santos inocentes»?|Mario Camus|Carlos Saura|Pilar Miró|Vicente Aranda
+3|¿Quién dirigió «Bienvenido, Míster Marshall»?|Luis García Berlanga|Juan Antonio Bardem|Fernando Fernán Gómez|Marco Ferreri
+3|¿Quién dirigió «Te doy mis ojos»?|Icíar Bollaín|Isabel Coixet|Pilar Miró|Gracia Querejeta
+3|¿Quién dirigió «La vida secreta de las palabras»?|Isabel Coixet|Icíar Bollaín|Carla Simón|Chus Gutiérrez
+3|¿Quién dirigió «Alcarràs», Oso de Oro en Berlín?|Carla Simón|Pilar Palomero|Clara Roquet|Mar Coll
+3|¿Quién dirigió «El pianista»?|Roman Polanski|Steven Spielberg|Andrzej Wajda|Miloš Forman
+3|¿Quién dirigió «Amadeus» y «Alguien voló sobre el nido del cuco»?|Miloš Forman|Roman Polanski|Sydney Pollack|Sidney Lumet
+3|¿Quién dirigió «Doce hombres sin piedad»?|Sidney Lumet|Elia Kazan|Fred Zinnemann|Stanley Kramer
+3|¿Quién dirigió «Lawrence de Arabia»?|David Lean|Carol Reed|William Wyler|John Huston
+3|¿Quién dirigió «Alien, el octavo pasajero»?|Ridley Scott|James Cameron|John Carpenter|David Fincher
+3|¿Quién dirigió «Seven» y «El club de la lucha»?|David Fincher|Bryan Singer|Darren Aronofsky|Michael Mann
+3|¿Quién dirigió «Fargo» y «El gran Lebowski»?|Los hermanos Coen|Los hermanos Farrelly|Las hermanas Wachowski|Los hermanos Russo
+3|¿Quién dirigió «Dune» en 2021?|Denis Villeneuve|David Lynch|Christopher Nolan|Ridley Scott
+3|¿Quién creó la serie «Twin Peaks» con Mark Frost?|David Lynch|Chris Carter|J. J. Abrams|Tim Burton
+3|¿Qué actriz interpretó a Ripley en «Alien»?|Sigourney Weaver|Linda Hamilton|Jamie Lee Curtis|Carrie Fisher
+3|¿Qué actor interpretó a Hannibal Lecter en 1991?|Anthony Hopkins|Brian Cox|Mads Mikkelsen|Ben Kingsley
+3|¿Quién ganó el Óscar por «Joker» en 2020?|Joaquin Phoenix|Adam Driver|Jared Leto|Antonio Banderas
+3|¿Qué actriz ha ganado cuatro Óscar, récord entre intérpretes?|Katharine Hepburn|Meryl Streep|Ingrid Bergman|Bette Davis
+3|¿Quién compuso la música de «El rey león» y «Gladiator»?|Hans Zimmer|James Horner|Alan Silvestri|Danny Elfman
+3|¿Qué española fue la primera en optar al Óscar de mejor actriz, en 2007?|Penélope Cruz|Carmen Maura|Maribel Verdú|Victoria Abril
+4|¿Quién dirigió «Rashomon»?|Akira Kurosawa|Kenji Mizoguchi|Masaki Kobayashi|Yasujiro Ozu
+4|¿Quién dirigió «Cuentos de la luna pálida»?|Kenji Mizoguchi|Akira Kurosawa|Mikio Naruse|Shohei Imamura
+4|¿Quién dirigió «La regla del juego»?|Jean Renoir|Marcel Carné|Jean Vigo|René Clair
+4|¿Quién dirigió «L’Atalante»?|Jean Vigo|Jean Renoir|Abel Gance|Jean Cocteau
+4|¿Quién dirigió «Hiroshima mon amour»?|Alain Resnais|Louis Malle|Éric Rohmer|Jacques Rivette
+4|¿Quién dirigió «Cléo de 5 a 7»?|Agnès Varda|Chantal Akerman|Marguerite Duras|Claire Denis
+4|¿Quién dirigió «Jeanne Dielman»?|Chantal Akerman|Agnès Varda|Věra Chytilová|Márta Mészáros
+4|¿Quién dirigió «La aventura» en 1960?|Michelangelo Antonioni|Federico Fellini|Pier Paolo Pasolini|Roberto Rossellini
+4|¿Quién dirigió «Roma, ciudad abierta»?|Roberto Rossellini|Vittorio De Sica|Luchino Visconti|Giuseppe De Santis
+4|¿Quién dirigió «El evangelio según san Mateo»?|Pier Paolo Pasolini|Franco Zeffirelli|Roberto Rossellini|Ermanno Olmi
+4|¿Quién dirigió «Amanecer» en 1927?|F. W. Murnau|Fritz Lang|G. W. Pabst|Ernst Lubitsch
+4|¿Quién dirigió «El gabinete del doctor Caligari»?|Robert Wiene|Fritz Lang|Paul Leni|F. W. Murnau
+4|¿Quién dirigió «El hombre de la cámara»?|Dziga Vértov|Lev Kuleshov|Vsévolod Pudovkin|Aleksandr Dovzhenko
+4|¿Quién dirigió «El cielo sobre Berlín»?|Wim Wenders|Werner Herzog|Volker Schlöndorff|Rainer Werner Fassbinder
+4|¿Quién dirigió «Aguirre, la cólera de Dios»?|Werner Herzog|Wim Wenders|Alexander Kluge|Rainer Werner Fassbinder
+4|¿Quién dirigió «La noche del cazador»?|Charles Laughton|Orson Welles|Robert Aldrich|Nicholas Ray
+4|¿Quién dirigió «Rebelde sin causa»?|Nicholas Ray|Elia Kazan|Douglas Sirk|Otto Preminger
+4|¿Quién dirigió «Eva al desnudo»?|Joseph L. Mankiewicz|George Cukor|Billy Wilder|William Wyler
+4|¿Quién dirigió «Pather Panchali»?|Satyajit Ray|Ritwik Ghatak|Guru Dutt|Mrinal Sen
+4|¿Quién dirigió «Sátántangó», de más de siete horas?|Béla Tarr|Miklós Jancsó|István Szabó|László Nemes
+4|¿Quién dirigió «Cría cuervos»?|Carlos Saura|Víctor Erice|José Luis Borau|Jaime Chávarri
+4|¿Quién dirigió «Furtivos»?|José Luis Borau|Carlos Saura|Mario Camus|Basilio Martín Patino
+4|¿Quién dirigió «El extraño viaje»?|Fernando Fernán Gómez|Luis García Berlanga|Marco Ferreri|Edgar Neville
+4|¿Qué turolense fue pionero del cine con «El hotel eléctrico»?|Segundo de Chomón|Fructuoso Gelabert|Eduardo Jimeno|Florián Rey
+4|¿Qué diseñador creó los créditos de «Vértigo»?|Saul Bass|Maurice Binder|Pablo Ferro|Milton Glaser
 `;
