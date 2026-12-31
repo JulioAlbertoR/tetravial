@@ -596,7 +596,7 @@
       "Para empezar, cada jugador tira un dado: sale quien saque el número más alto. Si hay empate, los empatados repiten.",
       "Elige si tiras uno o dos dados y mueve el total exacto, hacia el lado que quieras.",
       "Si aciertas la pregunta, ganas la ficha de ese tema y vuelves a tirar, hasta tres veces por turno. Si tiras dos dados y salen iguales, repites aunque falles.",
-      "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas y vuelves a tirar.",
+      "Comodín: eliges tema. Robo: le quitas una ficha a un rival si aciertas; si no hay nada que robar, eliges tema. Doble: la pregunta vale dos fichas. 50 %: ganas una ayuda que quita dos respuestas, la guardas hasta que la uses y vuelves a tirar.",
       "Al reunir las fichas necesarias vas al centro y en tu próximo turno juegas la final. Gana quien acierte 3 de las 4 preguntas. Si antes te roban una ficha y ya no te llegan, vuelves a tu última casilla.",
       "Para jugar cada uno desde su móvil, pulsa «Jugar online», crea una sala y comparte el enlace. Si alguien se desconecta, la máquina juega por él hasta que vuelva. Da igual que unos usen la aplicación y otros el navegador.",
       `En las partidas online hay ${SEGUNDOS_PARA_TIRAR} segundos para tirar los dados. Si se acaban, pierdes el turno.`,

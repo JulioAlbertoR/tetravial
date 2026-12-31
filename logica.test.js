@@ -214,3 +214,8 @@ test("rechaza partidas guardadas estropeadas", () => {
   assert.equal(L.partidaValida({ ...nueva(), tiradas: undefined }, ids), false);
   assert.equal(L.partidaValida(con(nueva(), 0, { fichas: ids }), ids), false, "con todas las fichas debe estar en la final");
 });
+
+test("nadie empieza con una ayuda del 50 %: solo se gana en su casilla", () => {
+  const { jugadores } = L.crearPartida({ meta: 4, jugadores: [{ nombre: "Ana", nivel: 1 }, { nombre: "Máquina", esMaquina: true, nivel: 2 }] });
+  assert.deepEqual(jugadores.map((j) => j.ayudas), [0, 0]);
+});

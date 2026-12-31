@@ -53,7 +53,7 @@
     return {
       meta, conReloj, turno: 0, tiradas: 0,
       jugadores: jugadores.map(({ nombre, esMaquina = false, nivel }) => ({
-        nombre, esMaquina, nivel, pos: 0, fichas: [], ayudas: 1, enFinal: false,
+        nombre, esMaquina, nivel, pos: 0, fichas: [], ayudas: 0, enFinal: false,
       })),
     };
   }
