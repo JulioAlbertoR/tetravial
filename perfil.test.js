@@ -97,3 +97,14 @@ test("las preguntas vistas van y vuelven igual", () => {
   assert.deepEqual(P.desagruparUsadas(P.agruparUsadas(lista)).sort(), [...lista].sort());
   assert.deepEqual(P.desagruparUsadas({ cine: "1,x,<b>" }), ["cine:1"]);
 });
+
+test("todas las preguntas vistas caben en el perfil de la nube", () => {
+  const MAXIMO_POR_TEMA = 2000; // el tope de reglas-firebase.json
+  const TEMAS = require("./temas.js");
+  for (const { id } of TEMAS) {
+    require(`./preguntas/${id}.js`);
+    const total = globalThis.BANCO[id].trim().split("\n").length;
+    const { [id]: vistas } = P.agruparUsadas(Array.from({ length: total }, (_, i) => `${id}:${i}`));
+    assert.ok(vistas.length <= MAXIMO_POR_TEMA, id);
+  }
+});
