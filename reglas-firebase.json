@@ -79,7 +79,7 @@
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 16"
         },
         "puntos": {
-          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 10000000 && (!data.exists() || newData.val() >= data.val())"
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 10000000 && (!data.exists() || newData.val() >= data.val()) && (data.exists() || newData.val() <= 50000) && (!data.exists() || newData.val() <= data.val() + 50000)"
         },
         "jugadas": {
           ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000000 && (!data.exists() || newData.val() >= data.val())"
@@ -108,6 +108,26 @@
           "$tema": {
             ".validate": "$tema.matches(/^[a-z]{3,20}$/) && newData.isString() && newData.val().length <= 2000"
           }
+        },
+        "$otro": {
+          ".validate": false
+        }
+      }
+    },
+    "clasificacion": {
+      ".read": "query.orderByChild === 'puntos' && query.limitToLast <= 50",
+      ".indexOn": [
+        "puntos"
+      ],
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'google.com'",
+        ".validate": "newData.hasChildren(['nombre', 'puntos']) && !root.child('vetados/' + $uid).exists()",
+        "nombre": {
+          ".validate": "newData.isString() && newData.val() === root.child('perfiles/' + $uid).child('nombre').val()"
+        },
+        "puntos": {
+          ".validate": "newData.isNumber() && newData.val() === root.child('perfiles/' + $uid).child('puntos').val()"
         },
         "$otro": {
           ".validate": false

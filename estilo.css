@@ -300,3 +300,12 @@ a.boton { display: grid; place-content: center; text-align: center; text-decorat
   [data-texto=grande] .asiento [name^=nombre] { grid-column: 2 / -1; }
   [data-texto=grande] .asiento [name^=tipo] { grid-column: 2; }
 }
+
+/* Clasificación */
+.clasificacion { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.clasificacion :is(th, td) { padding: .5rem .4rem; text-align: left; border-bottom: 1px solid var(--suave); }
+.clasificacion :is(th, td):first-child { width: 1%; text-align: center; }
+.clasificacion :is(th, td):last-child { text-align: right; white-space: nowrap; }
+.clasificacion b { display: block; overflow-wrap: anywhere; }
+.clasificacion .mia { background: var(--suave); }
+.opcion-clasificacion { display: grid; justify-items: start; gap: .6rem; margin: .5rem 0; }

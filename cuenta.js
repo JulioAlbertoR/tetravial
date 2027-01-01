@@ -10,6 +10,7 @@
     "auth/popup-blocked": "El navegador ha bloqueado la ventana de Google. Permite las ventanas emergentes y vuelve a intentarlo.",
     "auth/user-mismatch": "Esa no es la cuenta de Google de este perfil.",
     "auth/operation-not-allowed": "Los perfiles todavía no están activados.",
+    PERMISSION_DENIED: "La nube no lo ha permitido. Cierra el perfil, vuelve a abrirlo y prueba otra vez.",
     "auth/unauthorized-domain": "Los perfiles no están activados en esta página.",
   };
   const SIN_CONEXION = "No se ha podido conectar. Comprueba tu conexión y vuelve a intentarlo.";
@@ -45,8 +46,20 @@
     const usadas = Perfil.agruparUsadas(juego.usadas());
     const nube = await Nube.cambiarPerfil(uid, (actual) => Perfil.fusionar(actual, envio, usadas));
     if (Perfil.leer()?.uid === uid) Perfil.confirmar(nube); // puede haber cerrado sesión mientras tanto
+    await ponerAlDiaPuesto(uid, nube);
     juego.alSincronizar();
     return "guardado";
+  }
+
+  /** Solo si ya había querido aparecer. Si falla, el progreso está a salvo y se corrige en la próxima subida. */
+  async function ponerAlDiaPuesto(uid, { nombre, puntos }) {
+    try {
+      if (!await Nube.estaEnClasificacion(uid)) return;
+      if (Propuestas.nombreValido(nombre)) await Nube.ponerEnClasificacion(uid, { nombre, puntos });
+      else await Nube.quitarDeClasificacion(uid);
+    } catch (error) {
+      console.warn("No se ha podido actualizar la clasificación", error);
+    }
   }
 
   /** @returns {Promise<"ninguno" | "guardado" | "fuera" | "borrado" | "sin-conexion">} */
@@ -170,6 +183,10 @@
         error.textContent = elegido ? "Ese nombre lo usa el juego. Elige otro." : "Escribe un nombre.";
         return nombre.focus();
       }
+      if (!Propuestas.nombreValido(elegido)) {
+        error.textContent = "Elige otro nombre, sin palabras ofensivas, enlaces ni signos raros.";
+        return nombre.focus();
+      }
       if (uid) return estrenar({ uid, nombre: elegido, esNuevo: true });
       Perfil.renombrar(elegido);
       juego.alCambiar();
@@ -192,6 +209,36 @@
       lista.append(fila);
     });
     return lista;
+  }
+
+  /** Aparecer o no en la clasificación: nadie sale sin pedirlo. */
+  async function opcionDeClasificacion(uid, error) {
+    const nodo = crear("div", "opcion-clasificacion");
+    const pintar = (aparece) => {
+      const cambiar = boton(aparece ? "Quitarme de la clasificación" : "Aparecer en la clasificación", "boton claro");
+      alPulsar(cambiar, error, async () => {
+        if (aparece) await Nube.quitarDeClasificacion(uid);
+        else if (!await apuntarse(uid, error)) return;
+        pintar(!aparece);
+        nodo.querySelector("button").focus();
+      });
+      nodo.replaceChildren(crear("h3", "", "Clasificación"), crear("p", "", aparece
+        ? "Apareces: cualquiera puede ver tu nombre en el juego, tu rango y tus puntos."
+        : "No apareces. Si te apuntas, cualquiera podrá ver tu nombre en el juego, tu rango y tus puntos. Nunca tu correo ni tu foto."), cambiar);
+    };
+    pintar(await Nube.estaEnClasificacion(uid));
+    return nodo;
+  }
+
+  /** @returns {Promise<boolean>} */
+  async function apuntarse(uid, error) {
+    const { nombre, puntos } = await Nube.leerPerfil(uid);
+    if (!Propuestas.nombreValido(nombre)) {
+      error.textContent = "Con ese nombre no se puede aparecer. Cámbialo y vuelve a intentarlo.";
+      return false;
+    }
+    await Nube.ponerEnClasificacion(uid, { nombre, puntos });
+    return true;
   }
 
   const ESTADOS = {
@@ -229,6 +276,10 @@
       const ahora = Perfil.leer();
       if (JSON.stringify(Perfil.progreso(ahora)) !== antes || ahora.nombre !== perfil.nombre) return pantallaPerfil();
       estado.textContent = ESTADOS[como];
+      if (como === "guardado") {
+        opcionDeClasificacion(perfil.uid, error).then((opcion) => estado.before(opcion))
+          .catch((fallo) => console.warn("No se ha podido mirar la clasificación", fallo));
+      }
       if (como === "fuera") estado.after(botonGoogle("Volver a entrar", error, volverAEntrar));
     });
   }
@@ -276,7 +327,7 @@
       return mostrar("Perfil borrado", crear("p", "", "Ya no queda nada tuyo en la nube. Puedes seguir jugando sin perfil."), pie(cerrar()));
     });
     mostrar("Borrar mi perfil",
-      crear("p", "", "Se borrarán tu nombre, tus puntos, tu rango y tus aciertos en todos los dispositivos. No se puede deshacer."),
+      crear("p", "", "Se borrarán tu nombre, tus puntos, tu rango, tus aciertos y tu puesto en la clasificación, en todos los dispositivos. No se puede deshacer."),
       crear("p", "nota", "Google te pedirá que confirmes quién eres."), error, pie(cerrar("Cancelar"), borrar));
   }
 

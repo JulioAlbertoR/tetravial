@@ -65,6 +65,9 @@
     return null;
   }
 
+  /** Un nombre que puede ver cualquiera: sin insultos, contactos ni signos raros. */
+  const nombreValido = (nombre) => !SIGNOS_PROHIBIDOS.test(nombre) && !CONTACTO.test(nombre) && !INSULTOS.test(simplificar(nombre));
+
   const escribir = (p) => [p.tema, p.dificultad, p.texto, p.correcta, ...p.malas].join("|");
 
   /** @returns {Propuesta} */
@@ -73,7 +76,7 @@
     return ordenar({ tema, dificultad, texto, correcta, malas });
   }
 
-  const api = { PREGUNTA_MAX, RESPUESTA_MAX, ordenar, problema, escribir, leer };
+  const api = { PREGUNTA_MAX, RESPUESTA_MAX, ordenar, problema, nombreValido, escribir, leer };
   raiz.Propuestas = api;
   if (typeof module !== "undefined") module.exports = api;
 })(globalThis);

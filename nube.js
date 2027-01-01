@@ -75,10 +75,24 @@
     const usuario = conGoogle();
     if (!usuario) return false;
     await auth.reauthenticateWithPopup(usuario, proveedor());
-    await bd.remove(perfilDe(usuario.uid));
+    await bd.update(bd.ref(base), { [`perfiles/${usuario.uid}`]: null, [`clasificacion/${usuario.uid}`]: null });
     await auth.deleteUser(usuario);
     return true;
   }
+
+  // --- Clasificación ---
+
+  const puestoDe = (uid) => bd.ref(base, `clasificacion/${uid}`);
+  /** Los que más puntos tienen. Se pide sin la librería ni identidad: la lista es pública. @returns {Promise<object | null>} */
+  async function leerClasificacion(cuantos) {
+    const respuesta = await fetch(`${PROYECTO.databaseURL}/clasificacion.json?orderBy="puntos"&limitToLast=${cuantos}`);
+    if (!respuesta.ok) throw new Error(`Clasificación: ${respuesta.status}`);
+    return respuesta.json();
+  }
+  const estaEnClasificacion = async (uid) => (await bd.get(puestoDe(uid))).exists();
+  /** Las reglas exigen que el nombre y los puntos sean los de su perfil. */
+  const ponerEnClasificacion = (uid, { nombre, puntos }) => bd.set(puestoDe(uid), { nombre, puntos });
+  const quitarDeClasificacion = (uid) => bd.remove(puestoDe(uid));
 
   const ref = (codigo, ruta = "") => bd.ref(base, `salas/${codigo}${ruta && `/${ruta}`}`);
 
@@ -137,5 +151,6 @@
   }
 
   raiz.Nube = { preparar, entrar, quienHaEntrado, entrarConGoogle, salir, leerPerfil, cambiarPerfil, borrarCuenta,
+    leerClasificacion, estaEnClasificacion, ponerEnClasificacion, quitarDeClasificacion,
     leer, crear, reabrir, cambiar, apuntar, vigilar, estarPresente };
 })(globalThis);
